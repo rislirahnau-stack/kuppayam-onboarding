@@ -466,14 +466,30 @@ function Panel({ t, step, firstName, shopCount, shopNames, and }: { t: T; step: 
   const [chip, head, sub] = copy[step]
   return (
     <aside className="panel" aria-label="Illustration">
-      {SCENES.map((s, i) => (
-        <img key={s} src={`/scenes/${s}.webp`} alt="" className={i === step ? 'on' : ''} />
-      ))}
+      <div className="scene">
+        {SCENES.map((s, i) => (
+          <img key={s} src={`/scenes/${s}.webp`} alt="" className={i === step ? 'on' : ''} />
+        ))}
+      </div>
+      <div className="clouds" aria-hidden="true">
+        <Cloud x={560} y={70} w={90} bump={41} dx={23} cls="c1" />
+        <Cloud x={690} y={120} w={70} bump={32} dx={18} cls="c2" />
+        <Cloud x={step < 3 ? 60 : 40} y={[330, 320, 300, 300, 300, 300][step]} w={60} bump={27} dx={15} cls="c3" />
+      </div>
       <div className="panel-copy" key={step}>
         <span className="pchip">{chip}</span>
         <h2>{head}</h2>
         <p>{sub}</p>
       </div>
     </aside>
+  )
+}
+
+function Cloud({ x, y, w, bump, dx, cls }: { x: number; y: number; w: number; bump: number; dx: number; cls: string }) {
+  return (
+    <span className={`cloud ${cls}`} style={{ left: x, top: y - 10, width: w }}>
+      <i style={{ left: dx, width: bump }} />
+      <b />
+    </span>
   )
 }

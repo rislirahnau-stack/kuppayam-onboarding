@@ -202,13 +202,35 @@ small.err, .field small.err { color: #b42318; }
   overflow: hidden;
   background: var(--panel);
 }
+.scene { position: absolute; inset: 0; animation: float 6s ease-in-out infinite alternate; }
 .panel img {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; object-position: center bottom;
-  opacity: 0; transition: opacity .45s ease;
+  opacity: 0; transform: translateY(24px) scale(1.04);
+  transition: opacity .6s ease, transform .9s cubic-bezier(.2, .7, .2, 1);
 }
-.panel img.on { opacity: 1; }
-.panel-copy { position: absolute; left: 56px; top: 56px; right: 56px; animation: rise .45s ease both; }
+.panel img.on { opacity: 1; transform: none; }
+@keyframes float {
+  from { transform: translateY(6px) scale(1.025); }
+  to { transform: translateY(-6px) scale(1.025); }
+}
+
+.clouds { position: absolute; inset: 0; pointer-events: none; }
+.cloud { position: absolute; height: 32px; transition: top .8s ease, left .8s ease; animation: drift 22s ease-in-out infinite alternate; }
+.cloud b, .cloud i { position: absolute; height: 22px; border-radius: 11px; background: rgba(255, 255, 255, .85); }
+.cloud b { left: 0; right: 0; top: 10px; }
+.cloud i { top: 0; }
+.cloud.c2 { animation-duration: 28s; animation-delay: -9s; }
+.cloud.c3 { animation-duration: 18s; animation-delay: -4s; }
+@keyframes drift {
+  from { transform: translateX(-24px); }
+  to { transform: translateX(28px); }
+}
+
+.panel-copy { position: absolute; left: 56px; top: 56px; right: 56px; z-index: 1; }
+.panel-copy > * { animation: rise .55s cubic-bezier(.2, .7, .2, 1) both; }
+.panel-copy h2 { animation-delay: .08s; }
+.panel-copy p { animation-delay: .16s; }
 .pchip {
   display: inline-block; background: #fff; color: var(--orange-ink);
   font-weight: 700; font-size: 12px; letter-spacing: .08em;
