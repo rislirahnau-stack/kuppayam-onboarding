@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import wordmark from './assets/wordmark.svg'
 import { LANGS, makeT, type Lang, type T } from './i18n'
 import {
-  ArrowLeft, ArrowRight, Box, Check, ChevronDown, Clipboard, External, Help, Hourglass, Lock,
+  ArrowLeft, ArrowRight, Box, Check, ChevronDown, Clipboard, External, Hourglass, Lock,
   Message, Share, Shield, Wallet,
 } from './components/Icons'
 
@@ -125,9 +125,6 @@ export default function App() {
               </button>
             ))}
           </div>
-          <a className="help" href="https://wa.me/" target="_blank" rel="noreferrer">
-            <Help size={15} /> {t('Need help?')} <span>{t('WhatsApp the office')}</span>
-          </a>
         </footer>
       </main>
 
