@@ -199,7 +199,7 @@ function StepNumber({ t, phone, setPhone, onNext }: { t: T; phone: string; setPh
           />
         </div>
         <small className={touched && !ok ? 'err' : ''}>
-          {touched && !ok ? t('Enter a 10-digit mobile number.') : t('Use the number the office invited.')}
+          {touched && !ok ? t('Enter a 10-digit mobile number.') : t('Just the 10 digits. +91 is added.')}
         </small>
         <Cta onClick={submit}>{t('Send code')}</Cta>
       </form>
@@ -300,14 +300,14 @@ function StepDetails(props: {
     <>
       <Eyebrow tone="green" icon={<Check size={14} />}>{t('Number verified')}</Eyebrow>
       <Headline light={t('Tell us')} bold={t('about you.')} />
-      <p className="sub">{t('The office uses your name and area to match you with the right shops.')}</p>
+      <p className="sub">{t('The office uses your name and district to match you with the right shops.')}</p>
       <div className="field">
         <label htmlFor="name">{t('Your name')}</label>
         <input id="name" className={`input ${touched && !nameOk ? 'err' : ''}`} value={name} placeholder={t('Type your full name')} autoComplete="name" onChange={(e) => setName(e.target.value)} />
         {touched && !nameOk && <small className="err">{t('Please type your name.')}</small>}
       </div>
       <div className="field">
-        <label htmlFor="area">{t('Your area')}</label>
+        <label htmlFor="area">{t('Your district')}</label>
         <div className="select">
           <select id="area" className={`input ${area ? '' : 'unset'} ${touched && !areaOk ? 'err' : ''}`} value={area} onChange={(e) => setArea(e.target.value)}>
             <option value="" disabled>{t('Choose your district')}</option>
@@ -342,7 +342,7 @@ function StepShops(props: {
     <>
       <Eyebrow tone="green" icon={<Check size={14} />}>{t('Matched to {area}', { area })}</Eyebrow>
       <Headline light={t('Shops you')} bold={t('look after.')} />
-      <p className="sub">{t("The office matched these shops to your area. Untick any shop that isn't yours.")}</p>
+      <p className="sub">{t("These shops are in your district. Untick any that aren't yours.")}</p>
       {shops.length > 0 ? (
         <div className="shoplist">
           {shops.map((s) => (
@@ -381,13 +381,13 @@ function StepSent(props: { t: T; name: string; phoneFull: string; area: string; 
     [t('Name'), name],
     [t('Mobile'), phoneFull],
     [t('Area'), `${area} district`],
-    [t('Shops'), String(shopCount)],
+    [t('Shops'), t('{n} shops', { n: shopCount })],
   ]
   return (
     <>
       <Eyebrow tone="amber" icon={<Hourglass size={14} />}>{t('Waiting for office OK')}</Eyebrow>
       <Headline light={t('Sent to ')} bold={t('the office.')} />
-      <p className="sub">{t("The office will check your details and shops. We'll SMS {phone} once you're approved.", { phone: phoneFull })}</p>
+      <p className="sub">{t('The office will check your details and shops.')}</p>
       <dl className="summary">
         {rows.map(([k, v]) => (
           <div key={k}><dt>{k}</dt><dd>{v}</dd></div>

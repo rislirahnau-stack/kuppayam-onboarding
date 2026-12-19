@@ -21,7 +21,11 @@ const ML: Dict = {
   "Sign in with the mobile number the office invited. We'll send you a 6-digit code.":
     'ഓഫീസ് ക്ഷണിച്ച മൊബൈൽ നമ്പർ ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യൂ. ഞങ്ങൾ 6 അക്ക കോഡ് അയയ്ക്കും.',
   'Mobile number': 'മൊബൈൽ നമ്പർ',
-  'Use the number the office invited.': 'ഓഫീസ് ക്ഷണിച്ച നമ്പർ നൽകൂ.',
+  'Just the 10 digits. +91 is added.': '10 അക്കം മാത്രം മതി. +91 തനിയെ ചേരും.',
+  'Your district': 'നിങ്ങളുടെ ജില്ല',
+  "These shops are in your district. Untick any that aren't yours.": 'ഈ കടകൾ നിങ്ങളുടെ ജില്ലയിലാണ്. നിങ്ങളുടേതല്ലാത്തവ ഒഴിവാക്കൂ.',
+  'The office will check your details and shops.': 'ഓഫീസ് നിങ്ങളുടെ വിവരങ്ങളും കടകളും പരിശോധിക്കും.',
+  '{n} shops': '{n} കടകൾ',
   '10-digit number': '10 അക്ക നമ്പർ',
   'Type your full name': 'നിങ്ങളുടെ മുഴുവൻ പേര്',
   'Choose your district': 'ജില്ല തിരഞ്ഞെടുക്കൂ',
@@ -46,8 +50,8 @@ const ML: Dict = {
   'Number verified': 'നമ്പർ ഉറപ്പായി',
   'Tell us': 'നിങ്ങളെ',
   'about you.': 'പറ്റി പറയൂ.',
-  'The office uses your name and area to match you with the right shops.':
-    'നിങ്ങളുടെ പേരും സ്ഥലവും നോക്കിയാണ് ഓഫീസ് ശരിയായ കടകൾ നൽകുന്നത്.',
+  'The office uses your name and district to match you with the right shops.':
+    'നിങ്ങളുടെ പേരും ജില്ലയും നോക്കിയാണ് ഓഫീസ് ശരിയായ കടകൾ നൽകുന്നത്.',
   'Your name': 'നിങ്ങളുടെ പേര്',
   'Your area': 'നിങ്ങളുടെ സ്ഥലം',
   'Pick the district you look after.': 'നിങ്ങൾ നോക്കുന്ന ജില്ല തിരഞ്ഞെടുക്കൂ.',

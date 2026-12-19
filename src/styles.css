@@ -212,7 +212,7 @@ small.err, .field small.err { color: #b42318; }
   padding: 7px 14px; border-radius: 99px;
 }
 .panel-copy h2 { margin: 16px 0 8px; font-weight: 700; font-size: 38px; line-height: 46px; letter-spacing: -0.02em; }
-.panel-copy p { margin: 0; max-width: 360px; font-size: 17px; line-height: 25px; color: var(--muted); }
+.panel-copy p { margin: 0; max-width: 360px; font-size: 17px; line-height: 25px; color: var(--ink2); }
 
 @media (max-width: 1100px) {
   .page { flex-direction: column-reverse; }
