@@ -8,7 +8,7 @@
   --orange: #f2620f;
   --orange-ink: #c2410c;
   --sand: #f4eee3;
-  --panel: #fcecd6;
+  --panel: #fdecd6;
 }
 
 * { box-sizing: border-box; }
@@ -196,7 +196,7 @@ small.err, .field small.err { color: #b42318; }
   max-height: 868px;
   min-height: 600px;
   max-width: 796px;
-  align-self: center;
+  align-self: flex-start;
   margin: 16px 16px 16px 8px;
   border-radius: 28px;
   overflow: hidden;
@@ -265,6 +265,7 @@ small.err, .field small.err { color: #b42318; }
 .sc.on .tick { animation: tick 60s steps(60) infinite; }
 @keyframes tick { to { transform: rotate(360deg); } }
 
+.sc:not(.on) .ly-conf1, .sc:not(.on) .ly-conf2 { opacity: 0; }
 .sc.on .ly-person { animation: fade-up .6s ease-out .3s both; }
 .sc.on .ly-conf1, .sc.on .ly-conf2 { animation: confetti 6s ease-in-out infinite both; }
 .sc.on .ly-conf2 { animation-delay: 3s; }
