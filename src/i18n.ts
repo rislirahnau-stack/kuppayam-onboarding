@@ -1,125 +1,13 @@
-export type Lang = 'en' | 'mg' | 'ml'
+export type Lang = 'en' | 'ml'
 
 export const LANGS: { id: Lang; label: string }[] = [
   { id: 'en', label: 'EN' },
-  { id: 'mg', label: 'Manglish' },
   { id: 'ml', label: 'മലയാളം' },
 ]
 
 type Dict = Record<string, string>
 
 // Keys are the English text. Missing keys fall back to English.
-const MG: Dict = {
-  'Step {n} of 4': 'Step {n} / 4',
-  'All steps done': 'Ella steps um kazhinju',
-  Approved: 'Approved',
-  'Need help?': 'Help venO?',
-  'WhatsApp the office': 'Office-il WhatsApp cheyyu',
-
-  'Invited by Kuppayam office': 'Kuppayam office invite cheythu',
-  'Welcome to the': 'Swagatham,',
-  'Kuppayam team.': 'Kuppayam team-ilekku.',
-  "Sign in with the mobile number the office invited. We'll send you a 6-digit code.":
-    'Office invite cheytha mobile number vechu sign in cheyyu. Njangal oru 6-digit code ayakkum.',
-  'Mobile number': 'Mobile number',
-  'From your invite. Wrong number? Just edit it.': 'Invite-il ninnu edutha number. Thettanel edit cheythal mathi.',
-  'Enter a 10-digit mobile number.': '10 akkam ulla mobile number kodukku.',
-  'Send code': 'Code ayakku',
-  'Already joined? The same number logs you in.': 'Munpe join cheythathano? Athe number vechu login aavum.',
-
-  'Code sent by SMS': 'SMS aayi code ayachu',
-  'Enter the': 'Aa',
-  '6-digit code.': '6-digit code adikku.',
-  "Type the code from the SMS to check it's really you.": 'Ningal thanne aano ennu nokkan SMS-ile code type cheyyu.',
-  '6-digit code': '6-digit code',
-  'Sent to': 'Ayachathu',
-  'Change number': 'Number maattu',
-  'Verify & continue': 'Verify cheythu munnottu',
-  "Didn't get the SMS?": 'SMS kittiyille?',
-  'Resend in': 'Veendum ayakkam',
-  'Resend code': 'Code veendum ayakku',
-  'New code sent.': 'Puthiya code ayachu.',
-
-  'Number verified': 'Number verified',
-  'Tell us': 'Ningale',
-  'about you.': 'patti parayu.',
-  'The office uses your name and area to match you with the right shops.':
-    'Ningalude perum area-yum vechaanu office sheriyaya shops match cheyyunnathu.',
-  'Your name': 'Ningalude peru',
-  'Your area': 'Ningalude area',
-  'Pick the district you look after.': 'Ningal nokkunna district select cheyyu.',
-  'App language': 'App language',
-  Continue: 'Continue',
-  Back: 'Back',
-  'Please type your name.': 'Peru type cheyyu.',
-
-  'Matched to {area}': '{area}-il match aayi',
-  'Shops you': 'Ningal nokkunna',
-  'look after.': 'shops.',
-  "The office matched these shops to your area. Untick any shop that isn't yours.":
-    'Office ee shops ningalude area-yil match cheythu. Ningaludethalla enkil untick cheyyu.',
-  'Send to office': 'Office-ilekku ayakku',
-  'New shop? You can add it later from Shops.': 'Puthiya shop aano? Pinne Shops-il ninnu add cheyyam.',
-  'No shops matched in {area} yet. The office will add them after approval.':
-    '{area}-il ithuvare shops match aayittilla. Approval kazhinju office add cheyyum.',
-  '{n} of {t} shops selected': '{t}-il {n} shops select cheythu',
-
-  'Waiting for office OK': 'Office OK-kku kaathirikkunnu',
-  'Sent to ': 'Ayachu, ',
-  'the office.': 'office-ilekku.',
-  "The office will check your details and shops. We'll SMS {phone} once you're approved.":
-    'Office ningalude details-um shops-um check cheyyum. Approve aayal {phone}-il SMS varum.',
-  Name: 'Peru',
-  Mobile: 'Mobile',
-  Area: 'Area',
-  Shops: 'Shops',
-  'Okay, got it': 'Sheri, manassilayi',
-  'Office hours: Mon–Sat, 9:30 AM – 6:30 PM': 'Office samayam: Thinkal–Shani, 9:30 AM – 6:30 PM',
-  'Demo: the office approves you in a moment…': 'Demo: office udane approve cheyyum…',
-
-  'Approved by the office': 'Office approve cheythu',
-  "You're in,": 'Ningal team-il,',
-  "Your staff ID is {id}. Here's what you'll do in the app every day.":
-    'Ningalude staff ID {id}. Ella divasavum app-il cheyyunnathu ithokke aanu.',
-  'Take orders in the app': 'Orders app-il edukku',
-  'No more notes from phone calls': 'Phone call kazhinju notes ezhuthenda',
-  'Share designs on WhatsApp': 'Designs WhatsApp-il share cheyyu',
-  'Shop link, new designs and bills': 'Shop link, puthiya designs, bills',
-  'See every payment': 'Ella payments-um kaanaam',
-  'UPI is matched to the right order': 'UPI sheriyaya order-il match aavum',
-  'You see orders, chats and payments for your {n} shops only.':
-    'Ningalude {n} shops-nte orders, chats, payments mathrame kaanoo.',
-  'Open dashboard': 'Dashboard thurakku',
-  'Or start with your first order': 'Allenkil aadyathe order thudangu',
-  'This web build covers onboarding. The dashboard is in the Figma prototype.':
-    'Ee web build-il onboarding mathram. Dashboard Figma prototype-il undu.',
-  'View prototype': 'Prototype kaanu',
-  'Start again': 'Veendum thudangu',
-
-  'WELCOME TO THE TEAM': 'TEAM-ILEKKU SWAGATHAM',
-  "You're joining Kuppayam.": 'Ningal Kuppayam-il join cheyyunnu.',
-  "We make men's T-shirts and shirts for shops across Kerala.":
-    'Keralathile shops-nu vendi njangal gents T-shirts-um shirts-um undakkunnu.',
-  'CODE SENT BY SMS': 'SMS AAYI CODE AYACHU',
-  'A code, just for you.': 'Ningalkku mathram oru code.',
-  'We send it by SMS to the number the office invited.': 'Office invite cheytha number-il SMS aayi ayakkum.',
-  'YOUR AREA': 'NINGALUDE AREA',
-  'Your area brings your shops.': 'Area vechu ningalude shops varum.',
-  'Pick your district. The office matches shops in it.': 'District select cheyyu. Athile shops office match cheyyum.',
-  'MATCHED TO {AREA}': '{AREA}-IL MATCH AAYI',
-  '{N} shops, all yours.': '{n} shops, ellam ningaludethu.',
-  "Untick any shop that isn't yours.": 'Ningaludethalla enkil untick cheyyu.',
-  'Your shops come later.': 'Shops pinne varum.',
-  'The office adds them after approval.': 'Approval kazhinju office add cheyyum.',
-  'WAITING FOR OFFICE OK': 'OFFICE OK-KKU KAATHIRIKKUNNU',
-  'With the office now.': 'Ippo office-il aanu.',
-  "Mon–Sat, 9:30 AM – 6:30 PM. We'll SMS you once approved.":
-    'Thinkal–Shani, 9:30 AM – 6:30 PM. Approve aayal SMS varum.',
-  'APPROVED BY THE OFFICE': 'OFFICE APPROVE CHEYTHU',
-  "You're all set, {name}.": 'Ellam ready, {name}.',
-  'Take your first order today.': 'Innu thanne aadyathe order edukku.',
-}
-
 const ML: Dict = {
   'Step {n} of 4': 'ഘട്ടം {n} / 4',
   'All steps done': 'എല്ലാ ഘട്ടങ്ങളും കഴിഞ്ഞു',
@@ -133,7 +21,11 @@ const ML: Dict = {
   "Sign in with the mobile number the office invited. We'll send you a 6-digit code.":
     'ഓഫീസ് ക്ഷണിച്ച മൊബൈൽ നമ്പർ ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യൂ. ഞങ്ങൾ 6 അക്ക കോഡ് അയയ്ക്കും.',
   'Mobile number': 'മൊബൈൽ നമ്പർ',
-  'From your invite. Wrong number? Just edit it.': 'ക്ഷണത്തിലെ നമ്പർ. തെറ്റാണെങ്കിൽ തിരുത്തിയാൽ മതി.',
+  'Use the number the office invited.': 'ഓഫീസ് ക്ഷണിച്ച നമ്പർ നൽകൂ.',
+  '10-digit number': '10 അക്ക നമ്പർ',
+  'Type your full name': 'നിങ്ങളുടെ മുഴുവൻ പേര്',
+  'Choose your district': 'ജില്ല തിരഞ്ഞെടുക്കൂ',
+  'Please pick your district.': 'ജില്ല തിരഞ്ഞെടുക്കൂ.',
   'Enter a 10-digit mobile number.': '10 അക്ക മൊബൈൽ നമ്പർ നൽകൂ.',
   'Send code': 'കോഡ് അയയ്ക്കൂ',
   'Already joined? The same number logs you in.': 'മുമ്പേ ചേർന്നതാണോ? അതേ നമ്പർ കൊണ്ട് ലോഗിൻ ആകും.',
@@ -231,7 +123,7 @@ const ML: Dict = {
   'Take your first order today.': 'ഇന്ന് തന്നെ ആദ്യ ഓർഡർ എടുക്കൂ.',
 }
 
-const DICTS: Record<Lang, Dict> = { en: {}, mg: MG, ml: ML }
+const DICTS: Record<Lang, Dict> = { en: {}, ml: ML }
 
 export function makeT(lang: Lang) {
   return (key: string, vars: Record<string, string | number> = {}) => {

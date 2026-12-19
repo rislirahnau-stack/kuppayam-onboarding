@@ -38,9 +38,9 @@ export default function App() {
   const [lang, setLang] = useState<Lang>('en')
   const t = useMemo(() => makeT(lang), [lang])
   const [step, setStep] = useState<Step>(0)
-  const [phone, setPhone] = useState('9847012345')
-  const [name, setName] = useState('Ahnas K')
-  const [area, setArea] = useState('Kozhikode')
+  const [phone, setPhone] = useState('')
+  const [name, setName] = useState('')
+  const [area, setArea] = useState('')
   const shops = SHOPS_BY_DISTRICT[area] ?? []
   const [picked, setPicked] = useState<Set<string>>(new Set(shops.map((s) => s.id)))
 
@@ -197,12 +197,12 @@ function StepNumber({ t, phone, setPhone, onNext }: { t: T; phone: string; setPh
           <span className="cc">+91</span>
           <input
             id="phone" inputMode="numeric" autoComplete="tel-national" autoFocus
-            value={fmtPhone(phone)}
+            value={fmtPhone(phone)} placeholder={t('10-digit number')}
             onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
           />
         </div>
         <small className={touched && !ok ? 'err' : ''}>
-          {touched && !ok ? t('Enter a 10-digit mobile number.') : t('From your invite. Wrong number? Just edit it.')}
+          {touched && !ok ? t('Enter a 10-digit mobile number.') : t('Use the number the office invited.')}
         </small>
         <Cta onClick={submit}>{t('Send code')}</Cta>
       </form>
@@ -296,9 +296,11 @@ function StepDetails(props: {
 }) {
   const { t, name, setName, area, setArea, lang, setLang, onBack, onNext } = props
   const [touched, setTouched] = useState(false)
-  const ok = name.trim().length > 1
+  const nameOk = name.trim().length > 1
+  const areaOk = area !== ''
+  const ok = nameOk && areaOk
   const langs: { id: Lang; label: string }[] = [
-    { id: 'en', label: 'English' }, { id: 'mg', label: 'Manglish' }, { id: 'ml', label: 'മലയാളം' },
+    { id: 'en', label: 'English' }, { id: 'ml', label: 'മലയാളം' },
   ]
   return (
     <>
@@ -307,18 +309,21 @@ function StepDetails(props: {
       <p className="sub">{t('The office uses your name and area to match you with the right shops.')}</p>
       <div className="field">
         <label htmlFor="name">{t('Your name')}</label>
-        <input id="name" className={`input ${touched && !ok ? 'err' : ''}`} value={name} onChange={(e) => setName(e.target.value)} />
-        {touched && !ok && <small className="err">{t('Please type your name.')}</small>}
+        <input id="name" className={`input ${touched && !nameOk ? 'err' : ''}`} value={name} placeholder={t('Type your full name')} autoComplete="name" onChange={(e) => setName(e.target.value)} />
+        {touched && !nameOk && <small className="err">{t('Please type your name.')}</small>}
       </div>
       <div className="field">
         <label htmlFor="area">{t('Your area')}</label>
         <div className="select">
-          <select id="area" className="input" value={area} onChange={(e) => setArea(e.target.value)}>
+          <select id="area" className={`input ${area ? '' : 'unset'} ${touched && !areaOk ? 'err' : ''}`} value={area} onChange={(e) => setArea(e.target.value)}>
+            <option value="" disabled>{t('Choose your district')}</option>
             {DISTRICTS.map((d) => <option key={d} value={d}>{d} district</option>)}
           </select>
           <ChevronDown size={18} />
         </div>
-        <small>{t('Pick the district you look after.')}</small>
+        {touched && !areaOk
+          ? <small className="err">{t('Please pick your district.')}</small>
+          : <small>{t('Pick the district you look after.')}</small>}
       </div>
       <div className="field">
         <span className="label">{t('App language')}</span>

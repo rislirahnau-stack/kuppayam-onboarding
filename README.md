@@ -6,7 +6,7 @@ A working web build of the six-screen sales staff onboarding designed in Figma f
 
 - Any 6-digit code works (demo).
 - Office approval is simulated after "Okay, got it".
-- Language switch: English, Manglish and Malayalam.
+- Language switch: English and Malayalam.
 - Shop names and staff details are sample data.
 
 ## Run

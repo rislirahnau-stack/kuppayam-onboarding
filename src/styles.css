@@ -94,7 +94,10 @@ small.err, .field small.err { color: #b42318; }
 .phone input { flex: 1; border: 0; outline: none; background: none; height: 100%; font-weight: 500; font-size: 15px; letter-spacing: .02em; }
 
 .select { position: relative; }
-.select select { appearance: none; cursor: pointer; padding-right: 44px; }
+.input::placeholder { color: #b3a595; font-weight: 400; }
+.select select.unset { color: #b3a595; font-weight: 400; }
+.select select option { color: var(--ink); }
+.select select { appearance: none; cursor: pointer; padding: 0 44px 0 16px; line-height: 50px; }
 .select svg { position: absolute; right: 16px; top: 17px; pointer-events: none; color: var(--ink2); }
 
 .cta {
