@@ -295,24 +295,31 @@ small.err, .field small.err { color: #b42318; }
   100% { translate: 104px 60px; opacity: 0; }
 }
 @keyframes dwalk {
-  0% { translate: -104px -60px; opacity: 0; animation-timing-function: cubic-bezier(.3, .6, .4, 1); }
+  0% { translate: -108px -34px; opacity: 0; animation-timing-function: cubic-bezier(.3, .6, .4, 1); }
   6% { opacity: 1; }
-  24%, 30% { translate: 0 0; }
+  24% { translate: -4px 26px; animation-timing-function: ease-out; }
+  26% { translate: -3px 12px; animation-timing-function: ease-in; }
+  28%, 30% { translate: 0 0; }
   33% { translate: 4.5px -3.6px; } 36% { translate: 9px -5.2px; } 39% { translate: 13.5px -8.8px; }
   40%, 48% { translate: 14px -8px; }
   51% { translate: 9.5px -6.4px; } 54% { translate: 5px -2.9px; } 57% { translate: .5px -1.3px; }
-  58%, 64% { translate: 0 0; animation-timing-function: cubic-bezier(.5, 0, .75, .4); }
+  58% { translate: 0 0; animation-timing-function: ease-out; }
+  60% { translate: -3px 12px; animation-timing-function: ease-in; }
+  62%, 64% { translate: -4px 26px; animation-timing-function: cubic-bezier(.5, 0, .75, .4); }
   94% { opacity: 1; }
-  100% { translate: 104px 60px; opacity: 0; }
+  100% { translate: 100px 86px; opacity: 0; }
 }
 @keyframes dbox {
-  0% { translate: -104px -60px; opacity: 0; scale: 1; animation-timing-function: cubic-bezier(.3, .6, .4, 1); }
+  0% { translate: -108px -34px; opacity: 0; scale: 1; animation-timing-function: cubic-bezier(.3, .6, .4, 1); }
   6% { opacity: 1; }
-  24%, 30% { translate: 0 0; }
+  24% { translate: -4px 26px; animation-timing-function: ease-out; }
+  26% { translate: -3px 12px; animation-timing-function: ease-in; }
+  28%, 30% { translate: 0 0; }
   33% { translate: 4.5px -3.6px; } 36% { translate: 9px -5.2px; } 39% { translate: 13.5px -8.8px; }
   40%, 42% { translate: 14px -8px; opacity: 1; scale: 1; }
   46%, 100% { translate: 20px -12px; opacity: 0; scale: .5; }
 }
+
 
 .sc.on .ly-w1, .sc.on .ly-w2, .sc.on .ly-w3 { animation: signal 2.6s ease-in-out infinite both; }
 .sc.on .ly-w2 { animation-delay: .35s; }
