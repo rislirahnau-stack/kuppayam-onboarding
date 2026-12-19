@@ -26,6 +26,8 @@ const ML: Dict = {
   "These shops are in your district. Untick any that aren't yours.": 'ഈ കടകൾ നിങ്ങളുടെ ജില്ലയിലാണ്. നിങ്ങളുടേതല്ലാത്തവ ഒഴിവാക്കൂ.',
   'The office will check your details and shops.': 'ഓഫീസ് നിങ്ങളുടെ വിവരങ്ങളും കടകളും പരിശോധിക്കും.',
   '{n} shops': '{n} കടകൾ',
+  '1 shop': '1 കട',
+  'Office adds later': 'ഓഫീസ് പിന്നീട് ചേർക്കും',
   '10-digit number': '10 അക്ക നമ്പർ',
   'Type your full name': 'നിങ്ങളുടെ മുഴുവൻ പേര്',
   'Choose your district': 'ജില്ല തിരഞ്ഞെടുക്കൂ',
@@ -115,13 +117,20 @@ const ML: Dict = {
   'YOUR SHOPS': 'നിങ്ങളുടെ കടകൾ',
   '{N} shops, all yours.': '{n} കടകൾ, എല്ലാം നിങ്ങളുടേത്.',
   'Their orders come to you by phone or WhatsApp.': 'ഇവരുടെ ഓർഡറുകൾ ഫോണിലോ WhatsApp-ലോ നിങ്ങൾക്ക് വരും.',
+  'One shop, all yours.': 'ഒരു കട, നിങ്ങളുടേത്.',
+  'You see orders, chats and payments for your shop only.':
+    'നിങ്ങളുടെ കടയുടെ ഓർഡറും ചാറ്റും പണമിടപാടും മാത്രമേ കാണൂ.',
+  'You see orders, chats and payments once the office adds your shops.':
+    'ഓഫീസ് കടകൾ ചേർത്താൽ അവയുടെ ഓർഡറും ചാറ്റും പണമിടപാടും കാണാം.',
   'Your shops come later.': 'കടകൾ പിന്നീട് വരും.',
   'The office adds them after approval.': 'അംഗീകാരത്തിന് ശേഷം ഓഫീസ് ചേർക്കും.',
+  'The office will add your shops soon.': 'ഓഫീസ് ഉടൻ കടകൾ ചേർക്കും.',
   'WHAT HAPPENS NEXT': 'ഇനി എന്ത്',
   'Next, the office checks.': 'ഇനി ഓഫീസ് പരിശോധിക്കും.',
   "You'll get an SMS once you're in. No need to call.": 'അംഗീകരിച്ചാൽ SMS വരും. വിളിക്കേണ്ടതില്ല.',
   'DAY ONE': 'ആദ്യ ദിവസം',
   'Your shops are ready.': 'നിങ്ങളുടെ കടകൾ തയ്യാർ.',
+  'Your shop is ready.': 'നിങ്ങളുടെ കട തയ്യാർ.',
   "You're all set, {name}.": 'എല്ലാം തയ്യാർ, {name}.',
 }
 

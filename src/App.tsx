@@ -139,7 +139,7 @@ export default function App() {
         </footer>
       </main>
 
-      <Panel t={t} step={step} firstName={firstName} shopCount={shops.length} shopNames={shops.filter((s) => picked.has(s.id)).map((s) => s.name)} shopIds={[...picked]} and={lang === 'ml' ? '' : 'and'} />
+      <Panel t={t} step={step} firstName={firstName} shopCount={pickedCount} shopNames={shops.filter((s) => picked.has(s.id)).map((s) => s.name)} shopIds={[...picked]} and={lang === 'ml' ? '' : 'and'} />
     </div>
   )
 }
@@ -392,7 +392,7 @@ function StepSent(props: { t: T; name: string; phoneFull: string; area: string; 
     [t('Name'), name],
     [t('Mobile'), phoneFull],
     [t('Area'), `${area} district`],
-    [t('Shops'), t('{n} shops', { n: shopCount })],
+    [t('Shops'), shopCount === 0 ? t('Office adds later') : shopCount === 1 ? t('1 shop') : t('{n} shops', { n: shopCount })],
   ]
   return (
     <>
@@ -432,7 +432,7 @@ function StepApproved({ t, firstName, shopCount, onRestart }: { t: T; firstName:
           </div>
         ))}
       </div>
-      <div className="perm"><Lock size={15} /> {t('You see orders, chats and payments for your {n} shops only.', { n: shopCount })}</div>
+      <div className="perm"><Lock size={15} /> {shopCount === 0 ? t('You see orders, chats and payments once the office adds your shops.') : shopCount === 1 ? t('You see orders, chats and payments for your shop only.') : t('You see orders, chats and payments for your {n} shops only.', { n: shopCount })}</div>
       {done ? (
         <div className="endnote" role="status">
           <p>{t('This web build covers onboarding. The dashboard is in the Figma prototype.')}</p>
@@ -464,14 +464,14 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
     [t('WHY WE ASK'), t('One district, one shop list.'), t('Shops in other districts go to other staff.')],
     [
       t('YOUR SHOPS'),
-      hasShops ? t('{N} shops, all yours.', { N: ['Zero', 'One', 'Two', 'Three', 'Four', 'Five'][shopCount] ?? shopCount, n: shopCount }) : t('Your shops come later.'),
+      hasShops ? (shopCount === 1 ? t('One shop, all yours.') : t('{N} shops, all yours.', { N: ['Zero', 'One', 'Two', 'Three', 'Four', 'Five'][shopCount] ?? shopCount, n: shopCount })) : t('Your shops come later.'),
       hasShops ? t('Their orders come to you by phone or WhatsApp.') : t('The office adds them after approval.'),
     ],
     [t('WHAT HAPPENS NEXT'), t('Next, the office checks.'), t("You'll get an SMS once you're in. No need to call.")],
     [
       t('DAY ONE'),
-      shopNames.length ? t('Your shops are ready.') : t("You're all set, {name}.", { name: firstName }),
-      shopNames.length ? list : t('The office adds them after approval.'),
+      shopNames.length > 1 ? t('Your shops are ready.') : shopNames.length ? t('Your shop is ready.') : t("You're all set, {name}.", { name: firstName }),
+      shopNames.length ? list : t('The office will add your shops soon.'),
     ],
   ]
   const [chip, head, sub] = copy[step]
