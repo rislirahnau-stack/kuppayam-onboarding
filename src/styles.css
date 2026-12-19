@@ -231,6 +231,48 @@ small.err, .field small.err { color: #b42318; }
 
 /* Moving parts: a soft entrance, then only slow, small movement. */
 .sc.on .ly-van { animation: drive 12s linear .2s infinite both; }
+/* Screen 1 story, all on the van's 12s loop: it parks (32%), the two workers carry boxes
+   over, one parcel goes into the van, the card shows the load, then it leaves (58%). */
+.sc.on .ly-p3 { animation: p3walk 12s ease-in-out .2s infinite both; }
+@keyframes p3walk { 0%, 33% { translate: 0 0; } 40%, 48% { translate: 7px 5px; } 55%, 100% { translate: 0 0; } }
+.sc.on .ly-p4 { animation: p4walk 12s ease-in-out .2s infinite both; }
+@keyframes p4walk { 0%, 34% { translate: 0 0; } 42%, 50% { translate: -16px 9px; } 57%, 100% { translate: 0 0; } }
+.sc.on .ly-parcel { animation: load 12s ease-in-out .2s infinite both; }
+@keyframes load {
+  0%, 38% { translate: 0 0; opacity: 1; }
+  48% { translate: 6px 44px; opacity: 1; }
+  52% { translate: 6px 48px; opacity: 0; }
+  80% { translate: 0 0; opacity: 0; }
+  88%, 100% { translate: 0 0; opacity: 1; }
+}
+.sc.on .ly-arm { transform-origin: 50% 100%; animation: wave 12s ease-in-out .2s infinite both; }
+@keyframes wave {
+  0%, 28%, 40%, 60%, 72%, 100% { rotate: 0deg; }
+  30%, 34%, 38%, 62%, 66%, 70% { rotate: -18deg; }
+  32%, 36%, 64%, 68% { rotate: 14deg; }
+}
+.ucard {
+  position: absolute; left: 56px; top: 404px; width: 196px; padding: 12px 14px 10px;
+  background: #fff; border-radius: 14px; box-shadow: 0 10px 28px rgba(60, 40, 20, .14);
+  font-size: 12px; color: var(--ink); transform-origin: 70% 100%;
+  animation: ucard 12s cubic-bezier(.2, .8, .2, 1) .2s infinite both;
+}
+.ucard b { display: block; font-size: 13px; margin-bottom: 8px; }
+.ucard ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ucard li { display: flex; align-items: center; gap: 8px; animation: urow 12s cubic-bezier(.2, .8, .2, 1) .2s infinite both; }
+.ucard li:nth-child(2) { animation-name: urow2; }
+.ucard li:nth-child(3) { animation-name: urow3; }
+.ucard em { margin-left: auto; font-style: normal; font-size: 11px; color: #2f7a4b; }
+.ucard em.now { color: #c2530c; }
+.ucard i { width: 14px; height: 14px; border-radius: 50%; flex: none; position: relative; }
+.ucard i.ok { background: #2f7a4b; }
+.ucard i.ok::after { content: ''; position: absolute; left: 4.5px; top: 2.5px; width: 3px; height: 6px; border: solid #fff; border-width: 0 1.6px 1.6px 0; rotate: 45deg; }
+.ucard i.go { background: #f2620f; animation: blink 1s ease-in-out infinite; }
+@keyframes ucard { 0%, 31% { opacity: 0; scale: .6; } 35% { opacity: 1; scale: 1.04; } 37%, 60% { opacity: 1; scale: 1; } 64%, 100% { opacity: 0; scale: .9; } }
+@keyframes urow { 0%, 35% { opacity: 0; scale: .5; } 38% { opacity: 1; scale: 1.1; } 39.5%, 100% { opacity: 1; scale: 1; } }
+@keyframes urow2 { 0%, 37% { opacity: 0; scale: .5; } 40% { opacity: 1; scale: 1.1; } 41.5%, 100% { opacity: 1; scale: 1; } }
+@keyframes urow3 { 0%, 39% { opacity: 0; scale: .5; } 42% { opacity: 1; scale: 1.1; } 43.5%, 100% { opacity: 1; scale: 1; } }
+.sc:not(.on) .ucard, .sc:not(.on) .ucard li { animation: none; opacity: 0; }
 /* The van drives in along the road, stops to load at the unit, then drives off. */
 @keyframes drive {
   0% { translate: -208px -120px; opacity: 0; animation-timing-function: cubic-bezier(.3, .6, .4, 1); }
