@@ -77,7 +77,7 @@ export default function App() {
   const firstName = name.trim().split(/\s+/)[0] || name
   const pickedCount = shops.filter((s) => picked.has(s.id)).length
 
-  const stepLabel = step <= 3 ? t('Step {n} of 4', { n: step + 1 }) : step === 4 ? t('All steps done') : t('Approved')
+  const stepLabel = step <= 3 ? t('Step {n} of 4', { n: step + 1 }) : step === 4 ? t('All steps done') : t('Done')
   const activeBars = Math.min(step + 1, 4)
 
   return (
@@ -281,6 +281,7 @@ function StepCode({ t, phoneFull, onBack, onNext }: { t: T; phoneFull: string; o
           {t('Sent to')} {phoneFull} ·{' '}
           <button type="button" className="textlink" onClick={onBack}>{t('Change number')}</button>
         </div>
+        <div className="demo-hint">{t('Demo: type any 6 digits, like 482913.')}</div>
         <Cta onClick={() => full && onNext()} disabled={!full}>{t('Verify & continue')}</Cta>
       </form>
       <p className="note">
@@ -322,7 +323,7 @@ function StepDetails(props: {
         <div className="select">
           <select id="area" className={`input ${area ? '' : 'unset'} ${touched && !areaOk ? 'err' : ''}`} value={area} onChange={(e) => setArea(e.target.value)}>
             <option value="" disabled>{t('Choose your district')}</option>
-            {DISTRICTS.map((d) => <option key={d} value={d}>{d} district</option>)}
+            {DISTRICTS.map((d) => <option key={d} value={d}>{t('{d} district', { d: t(d) })}</option>)}
           </select>
           <ChevronDown size={18} />
         </div>
@@ -351,7 +352,7 @@ function StepShops(props: {
   }
   return (
     <>
-      <Eyebrow tone="green" icon={<Check size={14} />}>{t('Matched to {area}', { area })}</Eyebrow>
+      <Eyebrow tone="green" icon={<Check size={14} />}>{t('Matched to {area}', { area: t(area) })}</Eyebrow>
       <Headline light={t('Shops you')} bold={t('look after.')} />
       <p className="sub">{t("These shops are in your district. Untick any that aren't yours.")}</p>
       {shops.length > 0 ? (
@@ -391,7 +392,7 @@ function StepSent(props: { t: T; name: string; phoneFull: string; area: string; 
   const rows: [string, string][] = [
     [t('Name'), name],
     [t('Mobile'), phoneFull],
-    [t('Area'), `${area} district`],
+    [t('Area'), t('{d} district', { d: t(area) })],
     [t('Shops'), shopCount === 0 ? t('Office adds later') : shopCount === 1 ? t('1 shop') : t('{n} shops', { n: shopCount })],
   ]
   return (

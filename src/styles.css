@@ -130,6 +130,7 @@ small.err, .field small.err { color: #b42318; }
 .otp input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(242, 98, 15, .12); }
 .sentto { font-size: 12px; color: var(--muted); }
 .sentto .textlink { font-size: 12px; }
+.demo-hint { margin-top: -8px; font-size: 12px; color: var(--muted); }
 
 /* language chips */
 .chips { display: flex; gap: 8px; }
