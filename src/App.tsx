@@ -128,7 +128,7 @@ export default function App() {
         </footer>
       </main>
 
-      <Panel t={t} step={step} area={area} firstName={firstName} shopCount={shops.length} />
+      <Panel t={t} step={step} firstName={firstName} shopCount={shops.length} shopNames={shops.filter((s) => picked.has(s.id)).map((s) => s.name)} and={lang === 'ml' ? '' : 'and'} />
     </div>
   )
 }
@@ -442,19 +442,26 @@ function StepApproved({ t, firstName, shopCount, onRestart }: { t: T; firstName:
 
 /* ---------- Illustration panel ---------- */
 
-function Panel({ t, step, area, firstName, shopCount }: { t: T; step: Step; area: string; firstName: string; shopCount: number }) {
+function Panel({ t, step, firstName, shopCount, shopNames, and }: { t: T; step: Step; firstName: string; shopCount: number; shopNames: string[]; and: string }) {
   const hasShops = shopCount > 0
+  const list = !and ? `${shopNames.join(', ')}.` : shopNames.length > 1
+    ? `${shopNames.slice(0, -1).join(', ')} ${and} ${shopNames[shopNames.length - 1]}.`
+    : `${shopNames[0] ?? ''}.`
   const copy: [string, string, string][] = [
-    [t('WELCOME TO THE TEAM'), t("You're joining Kuppayam."), t("We make men's T-shirts and shirts for shops across Kerala.")],
-    [t('CODE SENT BY SMS'), t('A code, just for you.'), t('We send it by SMS to the number the office invited.')],
-    [t('YOUR AREA'), t('Your area brings your shops.'), t('Pick your district. The office matches shops in it.')],
+    [t("WHOLESALE · MEN'S WEAR"), t("Men's wear for Kerala shops."), t('Sent to shops by courier, bus parcel or lorry.')],
+    [t('KEEPS YOUR ACCOUNT SAFE'), t('Only your phone can sign in.'), t('No password to remember.')],
+    [t('WHY WE ASK'), t('One district, one shop list.'), t('Shops in other districts go to other staff.')],
     [
-      t('MATCHED TO {AREA}', { AREA: area.toUpperCase() }),
+      t('YOUR SHOPS'),
       hasShops ? t('{N} shops, all yours.', { N: ['Zero', 'One', 'Two', 'Three', 'Four', 'Five'][shopCount] ?? shopCount, n: shopCount }) : t('Your shops come later.'),
-      hasShops ? t("Untick any shop that isn't yours.") : t('The office adds them after approval.'),
+      hasShops ? t('Their orders come to you by phone or WhatsApp.') : t('The office adds them after approval.'),
     ],
-    [t('WAITING FOR OFFICE OK'), t('With the office now.'), t("Mon–Sat, 9:30 AM – 6:30 PM. We'll SMS you once approved.")],
-    [t('APPROVED BY THE OFFICE'), t("You're all set, {name}.", { name: firstName }), t('Take your first order today.')],
+    [t('WHAT HAPPENS NEXT'), t('Next, the office checks.'), t("You'll get an SMS once you're in. No need to call.")],
+    [
+      t('DAY ONE'),
+      shopNames.length ? t('Your shops are ready.') : t("You're all set, {name}.", { name: firstName }),
+      shopNames.length ? list : t('The office adds them after approval.'),
+    ],
   ]
   const [chip, head, sub] = copy[step]
   return (
