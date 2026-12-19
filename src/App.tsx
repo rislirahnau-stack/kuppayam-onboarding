@@ -28,6 +28,17 @@ const SHOPS_BY_DISTRICT: Record<string, Shop[]> = {
 }
 
 const SCENES = ['unit', 'sms', 'area', 'shops', 'office', 'approved']
+// Moving parts of each scene: [file, left, top, width] in the 796×868 scene.
+const LAYERS: Record<string, [string, number, number, number][]> = {
+  unit: [['van', 225, 621, 152.5]],
+  sms: [['w1', 228.5, 230, 36.5], ['w2', 220, 219, 53.5], ['w3', 212, 208, 70], ['badge', 302.5, 198.5, 124], ['lock', 547, 631, 59.5]],
+  area: [['waves', 183, 480, 291], ['boat', 249, 511, 30], ['ring', 345, 494, 98], ['pinV', 264, 360, 86.5], ['pinM', 535, 415, 81.5], ['pinF', 431, 528, 72], ['pinK', 335, 392, 118]],
+  shops: [['trolley', 302.5, 529, 72.5], ['tag1', 164, 279.5, 142.5], ['tag2', 292, 362.5, 138.5], ['tag3', 418.5, 419.5, 139], ['tag4', 548, 504.5, 132.5]],
+  office: [['status', 503, 239, 213.5]],
+  approved: [['conf1', 264, 304.5, 233], ['conf2', 227, 304.5, 257.5], ['person', 336.5, 452, 42.5], ['badge', 273, 211, 230]],
+}
+// Shop tags in the shops scene, left to right.
+const SHOP_ORDER = ['fh', 'tm', 'rg', 'sp']
 
 type Step = 0 | 1 | 2 | 3 | 4 | 5
 
@@ -128,7 +139,7 @@ export default function App() {
         </footer>
       </main>
 
-      <Panel t={t} step={step} firstName={firstName} shopCount={shops.length} shopNames={shops.filter((s) => picked.has(s.id)).map((s) => s.name)} and={lang === 'ml' ? '' : 'and'} />
+      <Panel t={t} step={step} firstName={firstName} shopCount={shops.length} shopNames={shops.filter((s) => picked.has(s.id)).map((s) => s.name)} shopIds={[...picked]} and={lang === 'ml' ? '' : 'and'} />
     </div>
   )
 }
@@ -442,7 +453,7 @@ function StepApproved({ t, firstName, shopCount, onRestart }: { t: T; firstName:
 
 /* ---------- Illustration panel ---------- */
 
-function Panel({ t, step, firstName, shopCount, shopNames, and }: { t: T; step: Step; firstName: string; shopCount: number; shopNames: string[]; and: string }) {
+function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: T; step: Step; firstName: string; shopCount: number; shopNames: string[]; shopIds: string[]; and: string }) {
   const hasShops = shopCount > 0
   const list = !and ? `${shopNames.join(', ')}.` : shopNames.length > 1
     ? `${shopNames.slice(0, -1).join(', ')} ${and} ${shopNames[shopNames.length - 1]}.`
@@ -464,17 +475,36 @@ function Panel({ t, step, firstName, shopCount, shopNames, and }: { t: T; step: 
     ],
   ]
   const [chip, head, sub] = copy[step]
+  const stageRef = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(1)
+  useEffect(() => {
+    const el = stageRef.current?.parentElement
+    if (!el) return
+    const fit = () => setScale(Math.max(el.clientWidth / 796, el.clientHeight / 868))
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   return (
     <aside className="panel" aria-label="Illustration">
-      <div className="scene">
+      <div className="stage" ref={stageRef} style={{ transform: `translateX(-50%) scale(${scale})` }} aria-hidden="true">
         {SCENES.map((s, i) => (
-          <img key={s} src={`/scenes/${s}.webp`} alt="" className={i === step ? 'on' : ''} />
+          <div key={s} className={`sc sc-${s}${i === step ? ' on' : ''}`}>
+            <img src={`/scenes/${s}.webp`} alt="" className="base" />
+            {LAYERS[s].map(([name, x, y, w]) => {
+              const tagIdx = s === 'shops' && name.startsWith('tag') ? Number(name[3]) - 1 : -1
+              if (tagIdx >= 0 && !shopIds.includes(SHOP_ORDER[tagIdx])) return null
+              return <img key={name} src={`/scenes/${s}/${name}.webp`} alt="" className={`ly ly-${name}`} style={{ left: x, top: y, width: w }} />
+            })}
+            {s === 'office' && <span className="tick" />}
+          </div>
         ))}
-      </div>
-      <div className="clouds" aria-hidden="true">
-        <Cloud x={560} y={70} w={90} bump={41} dx={23} cls="c1" />
-        <Cloud x={690} y={120} w={70} bump={32} dx={18} cls="c2" />
-        <Cloud x={step < 3 ? 60 : 40} y={[330, 320, 300, 300, 300, 300][step]} w={60} bump={27} dx={15} cls="c3" />
+        <div className="clouds">
+          <Cloud x={560} y={70} w={90} bump={41} dx={23} cls="c1" />
+          <Cloud x={690} y={120} w={70} bump={32} dx={18} cls="c2" />
+          <Cloud x={step < 3 ? 60 : 40} y={[330, 320, 300, 300, 300, 300][step]} w={60} bump={27} dx={15} cls="c3" />
+        </div>
       </div>
       <div className="panel-copy" key={step}>
         <span className="pchip">{chip}</span>
