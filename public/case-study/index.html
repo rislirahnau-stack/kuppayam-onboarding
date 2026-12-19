@@ -213,14 +213,14 @@ h2{font-size:clamp(32px,4vw,52px);line-height:1.1;letter-spacing:-.03em;font-wei
 .sw div i.cp:after{opacity:1}
 .sw h4{font-size:15px}
 .sw p{font-size:13px;color:var(--mut)}
-.vis{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;margin-top:16px}
+.vis{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
 .type .aa{font-size:96px;font-weight:800;letter-spacing:-.05em;line-height:1}
 .type h3{font-size:26px;margin:6px 0 8px}
 .type .scale{margin-top:18px;display:grid;gap:6px;font-size:14px;color:var(--ink2)}
 .type .scale span:nth-child(1){font-weight:800}
 .type .scale span:nth-child(2){font-weight:600}
 .ill{padding:0;overflow:hidden;display:flex;flex-direction:column}
-.ill img{width:100%;height:220px;object-fit:cover;object-position:center 40%}
+.ill img{width:100%;height:260px;object-fit:cover;object-position:center 40%}
 .ill div{padding:22px}
 
 /* reflection */
@@ -322,7 +322,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </div>
     <div class="device">
       <div class="browser"><div class="bar"><i></i><i></i><i></i><span>kuppayam · dashboard</span></div><img src="/case-study/i/dash.webp" alt="Kuppayam dashboard: sales, pieces sold, open orders and payments due" width="2000" height="1250"></div>
-      <img class="float" src="/case-study/i/s1.webp" alt="Onboarding step 1: sign in with mobile number" width="1600" height="1000">
     </div>
   </div>
 </header>
@@ -453,10 +452,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <p class="intro rv">The home screen reads top to bottom in the order staff work: this month’s sales, today’s dispatch, payments due, and shops that haven’t ordered in 30 days.</p>
       <div class="dwrap rv">
         <div class="shot"><img src="/case-study/i/dash.webp" alt="Kuppayam dashboard" loading="lazy" width="2000" height="1250"></div>
-        <button class="hot" data-h="1" style="left:17.8%;top:16.9%">1</button>
-        <button class="hot" data-h="2" style="left:54.4%;top:35.2%">2</button>
-        <button class="hot" data-h="3" style="left:82.1%;top:16.9%">3</button>
-        <button class="hot" data-h="4" style="left:77.1%;top:35.2%">4</button>
+        <button class="hot" aria-label="This month first" data-h="1" style="left:17.8%;top:16.9%">1</button>
+        <button class="hot" aria-label="Today’s dispatch" data-h="2" style="left:54.4%;top:35.2%">2</button>
+        <button class="hot" aria-label="Payments due" data-h="3" style="left:82.1%;top:16.9%">3</button>
+        <button class="hot" aria-label="Top designs" data-h="4" style="left:77.1%;top:35.2%">4</button>
       </div>
       <div class="dlist">
         <div class="card rv" data-h="1"><b>1</b><h4>This month first</h4><p>Sales against the target, in one dark card that’s read before anything else.</p></div>
@@ -493,8 +492,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </div>
     <div class="vis">
       <div class="card type rv"><div class="aa">Aa</div><h3>Inter</h3><p>One typeface for every word. Bold for numbers and titles, Regular for reading. Malayalam UI uses the same sizes.</p><div class="scale"><span>Extra Bold 64 · Titles</span><span>Semi Bold 16 · Labels</span><span>Regular 15 · Body</span></div></div>
-      <div class="card rv"><h3>Isometric scenes</h3><p>Vector shapes drawn in Figma, no AI images. The same grass, trees and warm sky tie the six steps together.</p></div>
-      <div class="card ill rv"><img src="/case-study/i/scene.webp" alt="Isometric scene of four shops" loading="lazy"><div><p style="font-size:14px;color:var(--mut)">Step 4 · Four shops, all yours</p></div></div>
+      <div class="card ill rv"><img src="/case-study/i/scene.webp" alt="Isometric scene of four shops from onboarding step 4" loading="lazy"><div><h3>Isometric scenes</h3><p>Vector shapes drawn in Figma, no AI images. The same grass, trees and warm sky tie the six steps together.</p></div></div>
     </div>
   </section>
 
@@ -562,13 +560,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     ['Name & area', 'Area decides which shops they see, so it’s a pick list, not free typing.', 'Staff'],
     ['Your shops', 'The office matches shops first. Staff only untick what isn’t theirs.', 'Staff'],
     ['Office check', 'A summary of everything sent, with office hours, so nobody waits blind.', 'Office'],
-    ['Approved', 'Shows what they’ll do every day, then one button into the dashboard.', 'SMS opens the app'],
+    ['Approved', 'Shows what they’ll do every day, then one button into the dashboard.', 'Office, then an SMS opens the app'],
   ];
   const stepsEl = $('#steps'), stage = $('#stage');
   STEPS.forEach(([t], i) => {
     const b = document.createElement('button'); b.role = 'tab'; b.innerHTML = `<i>${i + 1}</i>${t}`; if (i === 4) b.classList.add('off');
     b.onclick = () => show(i, true); stepsEl.appendChild(b);
-    const im = new Image(); im.src = `/case-study/i/s${i + 1}.webp`; im.alt = `Onboarding step ${i + 1}: ${t}`; im.width = 1600; im.height = 1000; if (i) im.loading = 'lazy'; stage.appendChild(im);
+    const im = new Image(); im.src = `/case-study/i/s${i + 1}.webp`; im.alt = `Onboarding step ${i + 1}: ${t}`; im.width = 1600; im.height = 1000; stage.appendChild(im);
   });
   let cur = 0, timer;
   function show(i, user) {
