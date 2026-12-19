@@ -1,8 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import wordmark from './assets/wordmark.svg'
+import Loading from './Loading'
+import Dashboard from './Dashboard'
 import { LANGS, makeT, type Lang, type T } from './i18n'
 import {
-  ArrowLeft, ArrowRight, Box, Check, ChevronDown, Clipboard, External, Hourglass, Lock,
+  ArrowLeft, ArrowRight, Box, Check, ChevronDown, Clipboard, Hourglass, Lock,
   Message, Share, Shield, Wallet,
 } from './components/Icons'
 
@@ -48,6 +50,7 @@ const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).join('').slice(0
 export default function App() {
   const [lang, setLang] = useState<Lang>('en')
   const t = useMemo(() => makeT(lang), [lang])
+  const [view, setView] = useState<'onboarding' | 'loading' | 'dashboard'>(() => (location.hash === '#/dashboard' ? 'dashboard' : 'onboarding'))
   const [step, setStep] = useState<Step>(0)
   const [phone, setPhone] = useState('')
   const [name, setName] = useState('')
@@ -69,6 +72,15 @@ export default function App() {
     if (next) new Image().src = `/scenes/${next}.webp`
   }, [step])
 
+  useEffect(() => {
+    const onHash = () => setView(location.hash === '#/dashboard' ? 'dashboard' : 'onboarding')
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  const openDashboard = () => { setView('loading'); window.scrollTo({ top: 0 }) }
+  const loaded = useCallback(() => { history.pushState(null, '', '#/dashboard'); setView('dashboard') }, [])
+  const restart = () => { history.pushState(null, '', location.pathname); setStep(0); setView('onboarding'); window.scrollTo({ top: 0 }) }
+
   const go = (s: Step) => {
     setStep(s)
     window.scrollTo({ top: 0 })
@@ -79,6 +91,9 @@ export default function App() {
 
   const stepLabel = step <= 3 ? t('Step {n} of 4', { n: step + 1 }) : step === 4 ? t('All steps done') : t('Done')
   const activeBars = Math.min(step + 1, 4)
+
+  if (view === 'loading') return <Loading onDone={loaded} />
+  if (view === 'dashboard') return <Dashboard name={name || 'Ahnas K'} prototypeUrl={PROTOTYPE_URL} onRestart={restart} />
 
   return (
     <div className="page" data-lang={lang}>
@@ -119,7 +134,7 @@ export default function App() {
               t={t} name={name} phoneFull={phoneFull} area={area} shopCount={pickedCount} onNext={() => go(5)}
             />
           )}
-          {step === 5 && <StepApproved t={t} firstName={firstName} shopCount={pickedCount} onRestart={() => go(0)} />}
+          {step === 5 && <StepApproved t={t} firstName={firstName} shopCount={pickedCount} onOpen={openDashboard} />}
         </section>
 
         <footer className="foot">
@@ -373,6 +388,9 @@ function StepShops(props: {
         <small className="count">{t('{n} of {t} shops selected', { n: shops.filter((s) => picked.has(s.id)).length, t: shops.length })}</small>
       )}
       <Cta onClick={onNext}>{t('Send to office')}</Cta>
+      {shops.length > 0 && (
+        <button className="textlink skip" onClick={() => { setPicked(new Set()); onNext() }}>{t('Skip for now, the office adds shops later')} →</button>
+      )}
       <p className="note">{t('New shop? You can add it later from Shops.')}</p>
       <BackLink t={t} onClick={onBack} />
     </>
@@ -413,8 +431,7 @@ function StepSent(props: { t: T; name: string; phoneFull: string; area: string; 
 
 /* ---------- OB6 ---------- */
 
-function StepApproved({ t, firstName, shopCount, onRestart }: { t: T; firstName: string; shopCount: number; onRestart: () => void }) {
-  const [done, setDone] = useState(false)
+function StepApproved({ t, firstName, shopCount, onOpen }: { t: T; firstName: string; shopCount: number; onOpen: () => void }) {
   const cards = [
     { icon: <Clipboard size={18} />, title: t('Take orders in the app'), sub: t('No more notes from phone calls') },
     { icon: <Share size={18} />, title: t('Share designs on WhatsApp'), sub: t('Shop link, new designs and bills') },
@@ -434,20 +451,8 @@ function StepApproved({ t, firstName, shopCount, onRestart }: { t: T; firstName:
         ))}
       </div>
       <div className="perm"><Lock size={15} /> {shopCount === 0 ? t('You see orders, chats and payments once the office adds your shops.') : shopCount === 1 ? t('You see orders, chats and payments for your shop only.') : t('You see orders, chats and payments for your {n} shops only.', { n: shopCount })}</div>
-      {done ? (
-        <div className="endnote" role="status">
-          <p>{t('This web build covers onboarding. The dashboard is in the Figma prototype.')}</p>
-          <div>
-            <a className="textlink" href={PROTOTYPE_URL} target="_blank" rel="noreferrer">{t('View prototype')} <External size={13} /></a>
-            <button className="textlink muted" onClick={onRestart}>{t('Start again')}</button>
-          </div>
-        </div>
-      ) : (
-        <>
-          <Cta onClick={() => setDone(true)}>{t('Open dashboard')}</Cta>
-          <button className="textlink first" onClick={() => setDone(true)}>{t('Or start with your first order')} →</button>
-        </>
-      )}
+      <Cta onClick={onOpen}>{t('Open dashboard')}</Cta>
+      <button className="textlink first" onClick={onOpen}>{t('Or start with your first order')} →</button>
     </>
   )
 }
