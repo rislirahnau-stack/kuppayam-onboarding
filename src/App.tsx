@@ -30,7 +30,7 @@ const SHOPS_BY_DISTRICT: Record<string, Shop[]> = {
 const SCENES = ['unit', 'sms', 'area', 'shops', 'office', 'approved']
 // Moving parts of each scene: [file, left, top, width] in the 796×868 scene.
 const LAYERS: Record<string, [string, number, number, number][]> = {
-  unit: [['van', 225, 621, 152.5]],
+  unit: [['van', 225, 621, 152.5], ['tree', 295, 754, 44]],
   sms: [['w1', 228.5, 230, 36.5], ['w2', 220, 219, 53.5], ['w3', 212, 208, 70], ['badge', 302.5, 198.5, 124], ['lock', 547, 631, 59.5]],
   area: [['waves', 183, 480, 291], ['boat', 249, 511, 30], ['ring', 345, 494, 98], ['pinV', 264, 360, 86.5], ['pinM', 535, 415, 81.5], ['pinF', 431, 528, 72], ['pinK', 335, 392, 118]],
   shops: [['trolley', 302.5, 529, 72.5], ['tag1', 164, 279.5, 142.5], ['tag2', 292, 362.5, 138.5], ['tag3', 418.5, 419.5, 139], ['tag4', 548, 504.5, 132.5]],
