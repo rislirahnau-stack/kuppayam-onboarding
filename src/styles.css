@@ -23,7 +23,7 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 
-.page { min-height: 100vh; display: flex; }
+.page { min-height: 100vh; display: flex; max-width: 1440px; margin: 0 auto; }
 
 /* ---------- left column ---------- */
 .left {
@@ -193,7 +193,10 @@ small.err, .field small.err { color: #b42318; }
   position: sticky; top: 16px;
   flex: 1;
   height: calc(100vh - 32px);
+  max-height: 868px;
   min-height: 600px;
+  max-width: 796px;
+  align-self: center;
   margin: 16px 16px 16px 8px;
   border-radius: 28px;
   overflow: hidden;
