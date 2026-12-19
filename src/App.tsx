@@ -50,7 +50,7 @@ const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).join('').slice(0
 export default function App() {
   const [lang, setLang] = useState<Lang>('en')
   const t = useMemo(() => makeT(lang), [lang])
-  const [view, setView] = useState<'onboarding' | 'loading' | 'dashboard'>(() => (location.hash === '#/dashboard' ? 'dashboard' : 'onboarding'))
+  const [view, setView] = useState<'onboarding' | 'loading' | 'dashboard'>(() => (/^#\/(dashboard|orders|messages)/.test(location.hash) ? 'dashboard' : 'onboarding'))
   const [step, setStep] = useState<Step>(0)
   const [phone, setPhone] = useState('')
   const [name, setName] = useState('')
@@ -73,7 +73,7 @@ export default function App() {
   }, [step])
 
   useEffect(() => {
-    const onHash = () => setView(location.hash === '#/dashboard' ? 'dashboard' : 'onboarding')
+    const onHash = () => setView(/^#\/(dashboard|orders|messages)/.test(location.hash) ? 'dashboard' : 'onboarding')
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -92,8 +92,8 @@ export default function App() {
   const stepLabel = step <= 3 ? t('Step {n} of 4', { n: step + 1 }) : step === 4 ? t('All steps done') : t('Done')
   const activeBars = Math.min(step + 1, 4)
 
-  if (view === 'loading') return <Loading onDone={loaded} />
-  if (view === 'dashboard') return <Dashboard name={name || 'Ahnas K'} prototypeUrl={PROTOTYPE_URL} onRestart={restart} />
+  if (view === 'loading') return <Loading name={name || 'Ahnas K'} onDone={loaded} />
+  if (view === 'dashboard') return <Dashboard name={name || 'Ahnas K'} phone={phone ? fmtPhone(phone) : '98470 12345'} prototypeUrl={PROTOTYPE_URL} onRestart={restart} />
 
   return (
     <div className="page" data-lang={lang}>

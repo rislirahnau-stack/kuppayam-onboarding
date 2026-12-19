@@ -1,42 +1,15 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode, type SVGProps } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Grid, Cube, Bubble, Cart, Wallet, Hanger, Store, Chart, Spark, Gear, Help, Search, Bell, Plus, Down, Right, Trend, Shirt, Send, Chat, Link, Bars, Tick, Dots, Collapse, Expand, External } from './icons'
+import { type ReactNode } from 'react'
+import Orders, { type Tab } from './Orders'
+import NewOrder, { type Draft, type Line, type Placed } from './NewOrder'
+import Messages from './Messages'
+import { DESIGNS, ORDERS, SHOPS, inr, nowTime, sizeRange, statusOf, type Order, type ShopId } from './data'
 import './dashboard.css'
+import './pages.css'
 
 /* Figma "✅ FINAL pages": 01 Dashboard (side nav open), 02 (side nav closed), 03 (notifications open). */
 
-type P = SVGProps<SVGSVGElement> & { size?: number }
-function I({ size = 18, children, ...rest }: P & { children: ReactNode }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7}
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...rest}>{children}</svg>
-  )
-}
-const Grid = (p: P) => <I {...p}><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></I>
-const Cube = (p: P) => <I {...p}><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" /><path d="M4 7.5l8 4.5 8-4.5M12 12v9" /></I>
-const Bubble = (p: P) => <I {...p}><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z" /><path d="M9 11h6M9 14h4" /></I>
-const Cart = (p: P) => <I {...p}><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H7" /><circle cx="9.5" cy="19" r="1.3" /><circle cx="17" cy="19" r="1.3" /></I>
-const Wallet = (p: P) => <I {...p}><rect x="3.5" y="6" width="17" height="13" rx="2.5" /><path d="M3.5 9.5h17M16 14h1.5" /><path d="M6 6l9-2.5 1 2.5" /></I>
-const Hanger = (p: P) => <I {...p}><path d="M12 8.5a2 2 0 1 1 2-2" /><path d="M12 8.5v1L3.5 16a1.2 1.2 0 0 0 .7 2.2h15.6a1.2 1.2 0 0 0 .7-2.2L12 9.5" /></I>
-const Store = (p: P) => <I {...p}><path d="M3 20h18M5 20V10h14v10M3.5 10l2-5h13l2 5" /><path d="M9 20v-5h6v5M8 13h.01M16 13h.01" /></I>
-const Chart = (p: P) => <I {...p}><path d="M4 4v16h16" /><path d="M7 15l4-4 3 3 5-6" /></I>
-const Spark = (p: P) => <I {...p}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" /></I>
-const Gear = (p: P) => <I {...p}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z" /></I>
-const Help = (p: P) => <I {...p}><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.3M12 17h.01" /></I>
-const Search = (p: P) => <I {...p}><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></I>
-const Bell = (p: P) => <I {...p}><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></I>
-const Plus = (p: P) => <I {...p}><path d="M12 5v14M5 12h14" /></I>
-const Down = (p: P) => <I {...p}><path d="M6 9l6 6 6-6" /></I>
-const Right = (p: P) => <I {...p}><path d="M5 12h14M13 6l6 6-6 6" /></I>
-const Trend = (p: P) => <I {...p}><path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" /></I>
-const Shirt = (p: P) => <I {...p}><path d="M8 3.5L3.5 6.5l2 4 2-1V20h9V9.5l2 1 2-4L16 3.5c-.5 1.5-2 2.5-4 2.5s-3.5-1-4-2.5z" /></I>
-const Send = (p: P) => <I {...p}><path d="M21 3L10 14M21 3l-6.5 18-4.5-7-7-4.5z" /></I>
-const Chat = (p: P) => <I {...p}><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z" /></I>
-const Link = (p: P) => <I {...p}><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></I>
-const Bars = (p: P) => <I {...p}><path d="M7 17v-4M12 17V8M17 17v-7" /></I>
-const Tick = (p: P) => <I {...p}><path d="M5 12.5l4.5 4.5L19 7.5" /></I>
-const Dots = (p: P) => <I {...p}><circle cx="6" cy="12" r="1" fill="currentColor" /><circle cx="12" cy="12" r="1" fill="currentColor" /><circle cx="18" cy="12" r="1" fill="currentColor" /></I>
-const Collapse = (p: P) => <I {...p}><path d="M13 7l-5 5 5 5M18 7l-5 5 5 5" /></I>
-const Expand = (p: P) => <I {...p}><path d="M6 7l5 5-5 5M11 7l5 5-5 5" /></I>
-const External = (p: P) => <I {...p}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></I>
 
 const NAV = [
   { id: 'home', label: 'Home', icon: Grid },
@@ -69,16 +42,10 @@ const DISPATCH = [
   { shop: 'Royal Gents', place: 'Mukkam', meta: 'KP-1044 · 60 pcs · Bus parcel', when: 'Ready by 4:00 PM', status: 'Packing' },
   { shop: 'Trend Mens', place: 'Vadakara', meta: 'KP-1047 · 100 pcs · Lorry', when: 'Ready by 6:00 PM', status: 'New' },
 ]
-const DESIGNS = [
+const TOP = [
   { name: 'Navy polo', sub: '320 sold · XL low', stock: '24 left', low: true, img: 'navy' },
   { name: 'Kasavu border tee', sub: '280 sold · all sizes', stock: 'In stock', low: false, img: 'white' },
   { name: 'Olive crew tee', sub: '190 sold · L low', stock: '18 left', low: true, img: 'olive' },
-]
-const ORDERS = [
-  { id: '#KP-1047', when: 'Today · Shop link', shop: 'Trend Mens', ini: 'TM', item: 'Kasavu tees', img: 'white', qty: '100 pcs', set: 'S–XL set', amt: '₹26,000', status: 'New' },
-  { id: '#KP-1046', when: 'Yesterday · Shop link', shop: 'Style Point', ini: 'SP', item: 'Printed tees', img: 'printed', qty: '80 pcs', set: 'S–XL set', amt: '₹18,400', status: 'Delivered' },
-  { id: '#KP-1045', when: 'Yesterday, 4:15 PM', shop: 'Fashion Hub', ini: 'FH', item: 'Polo tees', img: 'navy', qty: '120 pcs', set: 'S–XXL set', amt: '₹38,400', status: 'On the way' },
-  { id: '#KP-1044', when: 'Yesterday, 11:02 AM', shop: 'Royal Gents', ini: 'RG', item: 'Formal shirts', img: 'formal', qty: '60 pcs', set: 'M–XL set', amt: '₹16,800', status: 'Packing' },
 ]
 const DUES = [
   { shop: 'Royal Gents', note: '4 days overdue', late: true, amt: '₹27,300', used: '₹27.3k of ₹50k credit', pct: 55 },
@@ -93,12 +60,24 @@ const NOTES = [
   { icon: Wallet, title: 'Payment received', body: 'Fashion Hub paid ₹20,000 by UPI.', when: 'Yesterday', unread: false, tone: 'g' },
 ]
 
-const inr = (n: number) => '₹' + n.toLocaleString('en-IN')
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' }
 
-export default function Dashboard({ name, prototypeUrl, onRestart }: { name: string; prototypeUrl: string; onRestart: () => void }) {
+type Page = 'home' | 'orders' | 'new' | 'messages' | 'templates'
+const HASH: Record<Page, string> = { home: '#/dashboard', orders: '#/orders', new: '#/orders/new', messages: '#/messages', templates: '#/messages/templates' }
+const pageFromHash = (): Page => {
+  const h = location.hash
+  if (h.startsWith('#/orders/new')) return 'new'
+  if (h.startsWith('#/orders')) return 'orders'
+  if (h.startsWith('#/messages/templates')) return 'templates'
+  if (h.startsWith('#/messages')) return 'messages'
+  return 'home'
+}
+const DEFAULT_DRAFT: Draft = { shop: 'RG', lines: [{ d: 'navy', sets: 10 }, { d: 'kasavu', sets: 15 }] }
+
+export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { name: string; phone: string; prototypeUrl: string; onRestart: () => void }) {
   const first = name.trim().split(/\s+/)[0] || 'Ahnas'
   const ini = name.trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'AK'
+  const [page, setPage] = useState<Page>(pageFromHash)
   const [navOpen, setNavOpen] = useState(true)
   const [range, setRange] = useState<Range>('month')
   const [bell, setBell] = useState(false)
@@ -107,11 +86,32 @@ export default function Dashboard({ name, prototypeUrl, onRestart }: { name: str
   const [q, setQ] = useState('')
   const [reminded, setReminded] = useState<Set<string>>(new Set())
   const [toast, setToast] = useState<{ text: string; link?: boolean } | null>(null)
+  const [orders, setOrders] = useState<Order[]>(ORDERS)
+  const [tab, setTab] = useState<Tab>('open')
+  const [pick, setPick] = useState<string | null>('KP-1044')
+  const [draft, setDraft] = useState<{ key: number; d: Draft }>({ key: 0, d: DEFAULT_DRAFT })
+  const [unreadChats, setUnreadChats] = useState<Set<ShopId>>(new Set(['FH', 'TM', 'RG']))
   const searchRef = useRef<HTMLInputElement>(null)
   const unread = notes.filter((n) => n.unread).length
+  const open = orders.filter((o) => o.stage < 5)
 
   const say = (text: string, link = false) => setToast({ text, link })
   const later = (what: string) => say(`${what} is the next screen we build. You can see it in the Figma prototype now.`, true)
+  const go = (p: Page) => {
+    if (p !== page) history.pushState(null, '', HASH[p])
+    setPage(p); setQ(''); setBell(false); setMenu(false)
+    window.scrollTo({ top: 0 })
+  }
+  const newOrder = (shop: ShopId = 'RG', lines?: Line[]) => {
+    setDraft((d) => ({ key: d.key + 1, d: shop === 'RG' && !lines ? DEFAULT_DRAFT : { shop, lines: lines ?? [] } }))
+    go('new')
+  }
+
+  useEffect(() => {
+    const onPop = () => setPage(pageFromHash())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   useEffect(() => {
     if (!toast) return
@@ -135,9 +135,56 @@ export default function Dashboard({ name, prototypeUrl, onRestart }: { name: str
     return () => { window.removeEventListener('keydown', key); window.removeEventListener('mousedown', click) }
   }, [])
 
+  const advance = (id: string) => {
+    const o = orders.find((x) => x.id === id)!
+    const shop = SHOPS[o.shop].name
+    const t = `Today, ${nowTime()}`
+    const via = o.via.replace(' courier', '')
+    setOrders((os) => os.map((x) => {
+      if (x.id !== id) return x
+      const times = [...x.times]
+      if (x.stage <= 2) { times[1] ||= 'From stock'; times[2] ||= 'From stock'; times[3] = t; return { ...x, stage: 3, times, prog: 'Packing · started now' } }
+      if (x.stage === 3) { times[3] ||= t; times[4] = `${t} · ${x.via}`; return { ...x, stage: 4, times, prog: `Sent today · ${via}` } }
+      times[5] = `${t} · received by shop`
+      const paid = x.pay.startsWith('Paid')
+      return { ...x, stage: 5, times, prog: `Delivered today · ${paid ? 'Paid' : 'Due later'}`, payTone: paid ? 'g' : undefined }
+    }))
+    say(o.stage <= 2 ? `${id} is now packing.` : o.stage === 3 ? `${id} packed and sent. ${shop} got the ${o.via.toLowerCase()} details on WhatsApp.` : `${id} delivered. A thank-you message went to ${shop}.`)
+  }
+
+  const placeOrder = (p: Placed) => {
+    const num = Math.max(...orders.map((o) => Number(o.id.slice(3)))) + 1
+    const id = `KP-${num}`
+    const l0 = p.lines[0]
+    const d0 = DESIGNS[l0.d]
+    const day = p.date.split(', ')[1]
+    const o: Order = {
+      id, shop: p.shop, design: l0.d, item: p.lines.length > 1 ? `${d0.name.replace(' · Sky', '')} + ${p.lines.length - 1} more` : d0.name.replace(' · Sky', ''),
+      pcs: p.pcs, amt: p.amt, via: p.via, placed: 'Just now', stage: 0,
+      times: [`16 Dec, ${nowTime()}`], next: ['', 'In queue', '', `Dispatch ${day}`, `${p.via} · ${day}`, 'Expected after dispatch'],
+      prog: `New · dispatch ${day}`, pay: p.pay === 'UPI link' ? 'UPI link sent · not paid yet' : p.pay === 'Bank transfer' ? 'Bank details sent · not paid yet' : 'Credit · due in 30 days',
+    }
+    setOrders((os) => [o, ...os])
+    setTab('open'); setPick(id)
+    go('orders')
+    say(`${id} confirmed. ${SHOPS[p.shop].name} got the order${p.pay === 'UPI link' ? ' and a UPI link' : ''} on WhatsApp.`)
+  }
+
   const k = KPI[range]
   const pct = Math.round((k.sales / k.target) * 100)
-  const rows = ORDERS.filter((o) => (o.id + o.shop + o.item + o.status).toLowerCase().includes(q.trim().toLowerCase()))
+  const recent = [...orders].sort((a, b) => b.id.localeCompare(a.id)).slice(0, 4)
+  const rows = recent.filter((o) => `${o.id} ${SHOPS[o.shop].name} ${o.item} ${statusOf(o.stage)}`.toLowerCase().includes(q.trim().toLowerCase()))
+  const cnt = (f: (s: number) => boolean) => open.filter((o) => f(o.stage)).length
+  const navPage = page === 'new' ? 'orders' : page === 'templates' ? 'messages' : page
+
+  const HEAD: Record<Page, { h: ReactNode; p: ReactNode; ph: string }> = {
+    home: { h: `${greet()}, ${first}`, p: <>Today: <b>2 orders</b> to dispatch · <b className="o">₹45,700</b> to receive</>, ph: 'Search shops, orders…' },
+    orders: { h: 'Orders', p: `${open.length} open orders · ${cnt((s) => s === 3)} to dispatch today`, ph: 'Search orders, shops…' },
+    new: { h: 'New order', p: <span className="crumb"><button onClick={() => go('orders')}>Orders</button> › New order</span>, ph: 'Search orders, shops…' },
+    messages: { h: 'Messages', p: `${unreadChats.size} unread · all shop chats in one place`, ph: 'Search chats, shops…' },
+    templates: { h: 'Message templates', p: 'Ready messages for shops · tap once to send', ph: 'Search templates…' },
+  }
+  const head = HEAD[page]
 
   return (
     <div className={`db${navOpen ? '' : ' closed'}`}>
@@ -151,15 +198,19 @@ export default function Dashboard({ name, prototypeUrl, onRestart }: { name: str
         </div>
         <span className="db-sec">MENU</span>
         <nav>
-          {NAV.map((n) => (
-            <button key={n.id} className={`db-item${n.id === 'home' ? ' on' : ''}${n.isNew ? ' ai' : ''}`} title={navOpen ? undefined : n.label}
-              aria-current={n.id === 'home' ? 'page' : undefined} onClick={() => n.id !== 'home' && later(n.label)}>
-              <n.icon size={19} />
-              <span className="lbl">{n.label}</span>
-              {n.badge && <span className="cnt">{n.badge}</span>}
-              {n.isNew && <span className="new">New</span>}
-            </button>
-          ))}
+          {NAV.map((n) => {
+            const badge = n.id === 'orders' ? open.length : n.id === 'messages' ? unreadChats.size : n.badge
+            const here = n.id === navPage
+            return (
+              <button key={n.id} className={`db-item${here ? ' on' : ''}${n.isNew ? ' ai' : ''}`} title={navOpen ? undefined : n.label}
+                aria-current={here ? 'page' : undefined} onClick={() => (n.id === 'home' || n.id === 'orders' || n.id === 'messages' ? go(n.id as Page) : later(n.label))}>
+                <n.icon size={19} />
+                <span className="lbl">{n.label}</span>
+                {!!badge && <span className="cnt">{badge}</span>}
+                {n.isNew && <span className="new">New</span>}
+              </button>
+            )
+          })}
         </nav>
         <div className="db-navfoot">
           <button className="db-item" title={navOpen ? undefined : 'Settings'} onClick={() => later('Settings')}><Gear size={19} /><span className="lbl">Settings</span></button>
@@ -167,15 +218,15 @@ export default function Dashboard({ name, prototypeUrl, onRestart }: { name: str
         </div>
       </aside>
 
-      <main className="db-main">
+      <main className="db-main" key={page}>
         <header className="db-top">
           <div className="db-hi">
-            <h1>{greet()}, {first}</h1>
-            <p>Today: <b>2 orders</b> to dispatch · <b className="o">₹45,700</b> to receive</p>
+            <h1>{head.h}</h1>
+            <p>{head.p}</p>
           </div>
           <label className="db-search">
             <Search size={18} />
-            <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search shops, orders…" aria-label="Search shops and orders" />
+            <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={head.ph} aria-label={head.ph.replace('…', '')} />
             <kbd>/</kbd>
           </label>
           <div className="db-actions">
@@ -183,7 +234,7 @@ export default function Dashboard({ name, prototypeUrl, onRestart }: { name: str
               <Bell size={19} />{unread > 0 && <i />}
             </button>
             {bell && (
-              <div className="db-pop" role="dialog" aria-label="Notifications">
+              <div className={`db-pop${page === 'new' ? ' nonew' : ''}`} role="dialog" aria-label="Notifications">
                 <div className="db-pophead">
                   <b>Notifications</b>{unread > 0 && <span className="pill">{unread} new</span>}
                   <button onClick={() => setNotes((ns) => ns.map((n) => ({ ...n, unread: false })))} disabled={unread === 0}>Mark all read</button>
@@ -202,7 +253,7 @@ export default function Dashboard({ name, prototypeUrl, onRestart }: { name: str
                 <button className="db-popall" onClick={() => { setBell(false); later('All notifications') }}>See all notifications</button>
               </div>
             )}
-            <button className="db-new" onClick={() => later('New order')}><Plus size={17} /> New order</button>
+            {page !== 'new' && <button className="db-new" onClick={() => newOrder()}><Plus size={17} /> New order</button>}
             <button className="db-user" onClick={() => { setMenu((v) => !v); setBell(false) }} aria-expanded={menu} aria-haspopup="menu">
               <span className="av">{ini}</span>
               <span className="who"><b>{name.trim() || 'Ahnas K'}</b><em>Sales staff</em></span>
@@ -216,6 +267,23 @@ export default function Dashboard({ name, prototypeUrl, onRestart }: { name: str
             )}
           </div>
         </header>
+
+        {page === 'orders' && <Orders orders={orders} q={q} tab={tab} setTab={(t) => { setTab(t); if (t === 'delivered' && pick && orders.find((o) => o.id === pick)?.stage !== 5) setPick('KP-1043'); if (t === 'open' && pick && orders.find((o) => o.id === pick)?.stage === 5) setPick('KP-1044') }} pick={pick} setPick={setPick} advance={advance} say={say} />}
+        {page === 'new' && <NewOrder key={draft.key} draft={draft.d} onConfirm={placeOrder} say={say} />}
+        {(page === 'messages' || page === 'templates') && (
+          <>
+            <div className="pg-bar">
+              <div className="pg-tabs db-tabs" role="tablist" aria-label="Messages">
+                <button role="tab" aria-selected={page === 'messages'} className={page === 'messages' ? 'on' : ''} onClick={() => go('messages')}>Chats<span className="n">{unreadChats.size}</span></button>
+                <button role="tab" aria-selected={page === 'templates'} className={page === 'templates' ? 'on' : ''} onClick={() => go('templates')}>Templates<span className="n">5</span></button>
+              </div>
+              {page === 'templates' && <button className="db-dark auto" onClick={() => say('Pick a ready template and change the words, or ask the office to add a new one.')}><Plus size={17} /> New template</button>}
+            </div>
+            <Messages q={q} setQ={setQ} tab={page === 'messages' ? 'chats' : 'templates'} unread={unreadChats} phone={phone}
+              markRead={(id) => setUnreadChats((s) => { const n = new Set(s); n.delete(id); return n })} newOrder={newOrder} say={say} />
+          </>
+        )}
+        {page === 'home' && <>
 
         <div className="db-range">
           <span>{k.label}</span>
@@ -236,14 +304,14 @@ export default function Dashboard({ name, prototypeUrl, onRestart }: { name: str
             <span className="bar"><i style={{ width: `${Math.min(pct, 100)}%` }} /></span>
           </div>
           <div className="kpi"><span className="kh">Pcs sold <Shirt size={18} /></span><b>{k.pcs.toLocaleString('en-IN')} pcs</b><em>{k.pcsSub}</em></div>
-          <div className="kpi"><span className="kh">Open orders <Cube size={18} /></span><b>5</b><em>2 on the way · 2 packing · 1 new</em></div>
+          <div className="kpi"><span className="kh">Open orders <Cube size={18} /></span><b>{open.length}</b><em>{cnt((x) => x === 4)} on the way · {cnt((x) => x === 3)} packing · {cnt((x) => x <= 2)} new</em></div>
           <div className="kpi"><span className="kh">Payments due <Wallet size={18} /></span><b>₹64,100</b><em><span className="r">₹27.3k overdue</span> · 3 shops</em></div>
         </section>
 
         <section className="db-row2">
           <SalesChart />
           <div className="dcard disp">
-            <div className="ch"><div><h2>Today's dispatch</h2><p>3 orders · 1 sent</p></div><button className="lnk" onClick={() => later('Dispatch')}>All <Right size={14} /></button></div>
+            <div className="ch"><div><h2>Today's dispatch</h2><p>3 orders · 1 sent</p></div><button className="lnk" onClick={() => { setTab('open'); go('orders') }}>All <Right size={14} /></button></div>
             <ol>
               {DISPATCH.map((d) => (
                 <li key={d.shop} className={d.status.toLowerCase()}>
@@ -258,7 +326,7 @@ export default function Dashboard({ name, prototypeUrl, onRestart }: { name: str
           <div className="dcard designs">
             <div className="ch"><div><h2>Top designs</h2><p>This month · pcs sold &amp; stock</p></div><button className="lnk" onClick={() => later('Catalogue')}>Catalogue <Right size={14} /></button></div>
             <ul>
-              {DESIGNS.map((d) => (
+              {TOP.map((d) => (
                 <li key={d.name}>
                   <img src={`/dash/${d.img}.webp`} alt="" width={48} height={48} />
                   <div><b>{d.name}</b><em>{d.sub}</em></div>
@@ -274,18 +342,18 @@ export default function Dashboard({ name, prototypeUrl, onRestart }: { name: str
 
         <section className="db-row3">
           <div className="dcard orders">
-            <div className="ch"><div><h2>Recent orders</h2><p>Latest orders from your shops</p></div><button className="lnk" onClick={() => later('Orders')}>View all <Right size={14} /></button></div>
+            <div className="ch"><div><h2>Recent orders</h2><p>Latest orders from your shops</p></div><button className="lnk" onClick={() => go('orders')}>View all <Right size={14} /></button></div>
             <table>
               <thead><tr><th>Order</th><th>Shop</th><th>Items</th><th>Quantity</th><th>Amount</th><th>Status</th></tr></thead>
               <tbody>
                 {rows.map((o) => (
-                  <tr key={o.id}>
-                    <td><b>{o.id}</b><em>{o.when}</em></td>
-                    <td><span className="ini">{o.ini}</span>{o.shop}</td>
-                    <td><img src={`/dash/${o.img}.webp`} alt="" width={32} height={32} />{o.item}</td>
-                    <td><b>{o.qty}</b> <span className="set">{o.set}</span></td>
-                    <td><b>{o.amt}</b></td>
-                    <td><span className={`st ${o.status.toLowerCase().replace(/ /g, '-')}`}>{o.status}</span></td>
+                  <tr key={o.id} className="click" onClick={() => { setTab(o.stage === 5 ? 'delivered' : 'open'); setPick(o.id); go('orders') }}>
+                    <td><b>#{o.id}</b><em>{o.placed}</em></td>
+                    <td><span className="ini">{o.shop}</span>{SHOPS[o.shop].name}</td>
+                    <td><img src={`/dash/${DESIGNS[o.design].img}.webp`} alt="" width={32} height={32} />{o.item}</td>
+                    <td><b>{o.pcs} pcs</b> <span className="set">{sizeRange(o.design)} set</span></td>
+                    <td><b>{inr(o.amt)}</b></td>
+                    <td><span className={`st ${statusOf(o.stage).toLowerCase().replace(/ /g, '-')}`}>{statusOf(o.stage)}</span></td>
                   </tr>
                 ))}
                 {rows.length === 0 && <tr><td colSpan={6} className="none">No orders match “{q}”.</td></tr>}
@@ -314,6 +382,7 @@ export default function Dashboard({ name, prototypeUrl, onRestart }: { name: str
             </button>
           </div>
         </section>
+        </>}
       </main>
 
       {toast && (
