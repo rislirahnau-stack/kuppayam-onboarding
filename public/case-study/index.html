@@ -278,6 +278,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .stage{aspect-ratio:auto;height:auto}
   .stage img{position:relative;display:none}.stage img.on{display:block}
 }
+.mnote{display:none;margin:14px 0 0;font-size:13px;color:rgba(255,255,255,.62)}
+@media (max-width:760px){.mnote{display:block}}
 </style>
 </head>
 <body>
@@ -288,7 +290,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="links">
       <a href="#problem">Problem</a><a href="#users">Users</a><a href="#onboarding">Onboarding</a><a href="#iteration">Iteration</a><a href="#decisions">Decisions</a><a href="#dashboard">Dashboard</a><a href="#visual">Visual</a><a href="#reflection">Reflection</a>
     </div>
-    <a class="btn p" href="https://kuppayam-onboarding.vercel.app/" target="_blank" rel="noopener">Try the app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    <a class="btn p" href="https://kuppayam-onboarding.vercel.app/" target="_blank" rel="noopener">Try the web app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
   </div>
   <div class="prog" id="prog"></div>
 </nav>
@@ -309,13 +311,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <h1>From scattered WhatsApp orders to <em>one calm app</em> for wholesale staff.</h1>
     <p class="lede">Kuppayam has its own production unit that makes men’s T-shirts and shirts for shops across Kerala. This app is how its sales staff manage that work: orders, stock, dispatch and payments in one place, instead of phone calls and WhatsApp chats. I designed the password-free onboarding and the desktop app.</p>
     <div class="cta-row">
-      <a class="btn p" href="https://kuppayam-onboarding.vercel.app/" target="_blank" rel="noopener">Try the live app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a class="btn p" href="https://kuppayam-onboarding.vercel.app/" target="_blank" rel="noopener">Try the web app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </div>
+    <p class="mnote">The web app is made for a laptop screen. Open it there for the best view.</p>
     <div class="meta">
       <div><b>ROLE</b><span>Sole Product Designer ·<br>Concept to UI</span></div>
       <div><b>TYPE</b><span>Self-initiated</span></div>
       <div><b>USERS</b><span>Wholesale sales staff</span></div>
-      <div><b>PLATFORM</b><span>Desktop web</span></div>
+      <div><b>PLATFORM</b><span>Desktop web · phone next</span></div>
       <div><b>TOOLS</b><span>Figma, FigJam, Framer,<br>Claude Code, Supabase, GitHub</span></div>
     </div>
     <div class="device">
@@ -503,9 +506,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="card h rv"><div class="t">BEING HONEST</div><p>So far my research is one informal interview with a friend. I haven’t tested with Kuppayam staff yet, and numbers on the screens are sample data. Testing with real staff comes next.</p></div>
     </div>
     <div class="next">
-      <div class="card rv"><div class="t">NEXT · 01</div><h3>Test with 5 staff</h3><p>Watch them take a real order and time it against WhatsApp.</p></div>
-      <div class="card rv"><div class="t">NEXT · 02</div><h3>Design mobile</h3><p>Bring the same flows to a phone-first layout.</p></div>
-      <div class="card rv"><div class="t">NEXT · 03</div><h3>Measure repeats</h3><p>Count how many messages the templates save each week.</p></div>
+      <div class="card rv"><div class="t">NEXT · 01</div><h3>Phone version</h3><p>Staff carry their phone to shops, so the phone opens on what matters first: today’s dispatch, money to collect, a quick order and the shop’s dues.</p></div>
+      <div class="card rv"><div class="t">NEXT · 02</div><h3>Test with 5 staff</h3><p>Watch them take a real order and time it against WhatsApp.</p></div>
+            <div class="card rv"><div class="t">NEXT · 03</div><h3>Measure repeats</h3><p>Count how many messages the templates save each week.</p></div>
     </div>
   </section>
 </div>
@@ -515,7 +518,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="wrap">
     <h2 class="rv">One place for every order. No more sending the same photo twice.</h2>
     <div class="cta-row rv">
-      <a class="btn p" href="https://kuppayam-onboarding.vercel.app/" target="_blank" rel="noopener">Try the live app</a>
+      <a class="btn p" href="https://kuppayam-onboarding.vercel.app/" target="_blank" rel="noopener">Try the web app</a>
     </div>
   </div>
 </section>
