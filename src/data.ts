@@ -2,12 +2,16 @@
 
 export const inr = (n: number) => '₹' + n.toLocaleString('en-IN')
 
-export type ShopId = 'FH' | 'TM' | 'RG' | 'SP'
-export const SHOPS: Record<ShopId, { name: string; place: string; via: string; last: string; since: string; due?: { amt: number; text: string; tone: 'r' | 'a' | 'n'; used: string } }> = {
-  RG: { name: 'Royal Gents', place: 'Mukkam', via: 'Bus parcel', last: '15 Dec', since: '2023', due: { amt: 27300, text: '4 days overdue', tone: 'r', used: '₹27.3k of ₹50k' } },
-  FH: { name: 'Fashion Hub', place: 'Kozhikode', via: 'Courier', last: '15 Dec', since: '2024', due: { amt: 18400, text: 'due today', tone: 'a', used: '₹18.4k of ₹40k' } },
-  TM: { name: 'Trend Mens', place: 'Vadakara', via: 'Lorry', last: 'today', since: '2024' },
-  SP: { name: 'Style Point', place: 'Feroke', via: 'Courier', last: '15 Dec', since: '2025', due: { amt: 18400, text: 'due Fri, 18 Dec', tone: 'n', used: '₹18.4k of ₹30k' } },
+export type ShopId = 'FH' | 'TM' | 'RG' | 'SP' | 'GP' | 'FC' | 'SZ'
+export type Shop = { name: string; place: string; via: string; last: string; since: string; limit: number; pays: string; usual: string; idle?: number; due?: { amt: number; text: string; tone: 'r' | 'a' | 'n'; used: string } }
+export const SHOPS: Record<ShopId, Shop> = {
+  RG: { name: 'Royal Gents', place: 'Mukkam', via: 'Bus parcel', last: '15 Dec', since: '2023', limit: 50000, pays: 'UPI', usual: 'formal shirts', due: { amt: 27300, text: '4 days overdue', tone: 'r', used: '₹27.3k of ₹50k' } },
+  FH: { name: 'Fashion Hub', place: 'Kozhikode', via: 'Courier', last: '15 Dec', since: '2024', limit: 40000, pays: 'UPI', usual: 'polo tees', due: { amt: 18400, text: 'due today', tone: 'a', used: '₹18.4k of ₹40k' } },
+  TM: { name: 'Trend Mens', place: 'Vadakara', via: 'Lorry', last: 'today', since: '2024', limit: 40000, pays: 'UPI', usual: 'kasavu tees' },
+  SP: { name: 'Style Point', place: 'Feroke', via: 'Courier', last: '15 Dec', since: '2025', limit: 30000, pays: 'UPI', usual: 'printed tees', due: { amt: 18400, text: 'due Fri, 18 Dec', tone: 'n', used: '₹18.4k of ₹30k' } },
+  GP: { name: 'Gents Point', place: 'Koyilandy', via: 'Bus parcel', last: '8 Nov', since: '2024', limit: 30000, pays: 'Bank', usual: 'polo tees', idle: 38 },
+  FC: { name: 'Fit Club', place: 'Ramanattukara', via: 'Courier', last: '1 Nov', since: '2025', limit: 30000, pays: 'UPI', usual: 'crew tees', idle: 45 },
+  SZ: { name: 'Style Zone', place: 'Balussery', via: 'Bus parcel', last: '25 Oct', since: '2024', limit: 30000, pays: 'UPI', usual: 'formal shirts', idle: 52 },
 }
 export const SHOP_IDS = Object.keys(SHOPS) as ShopId[]
 
@@ -56,3 +60,16 @@ export const ORDERS: Order[] = [
 ]
 
 export const nowTime = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?(am|pm)/i, (m) => ' ' + m.trim().toUpperCase())
+
+// Stock by size, design code, pcs sold this month and pieces being made.
+export const STOCK: Record<DesignId, { code: string; type: string; cloth: string; sold: number; perWeek: number; tag?: string; sizes: Record<string, number>; making?: { pcs: number; stage: number; ready: string } }> = {
+  navy: { code: 'KP-D012', type: 'Polo tees', cloth: 'Cotton pique', sold: 320, perWeek: 140, tag: 'Best seller', sizes: { S: 40, M: 62, L: 50, XL: 24, XXL: 30 }, making: { pcs: 100, stage: 0, ready: '19 Dec' } },
+  kasavu: { code: 'KP-D007', type: 'Kasavu tees', cloth: 'Cotton slub', sold: 280, perWeek: 120, tag: 'Kerala special', sizes: { S: 55, M: 80, L: 70, XL: 45 } },
+  olive: { code: 'KP-D009', type: 'Crew tees', cloth: 'Cotton jersey', sold: 190, perWeek: 80, sizes: { S: 35, M: 42, L: 18, XL: 30 }, making: { pcs: 80, stage: 1, ready: '18 Dec' } },
+  printed: { code: 'KP-D021', type: 'Printed tees', cloth: 'Cotton jersey', sold: 150, perWeek: 60, tag: 'New', sizes: { S: 48, M: 60, L: 52, XL: 40 } },
+  formal: { code: 'KP-D015', type: 'Formal shirts', cloth: 'Cotton poplin', sold: 120, perWeek: 50, sizes: { M: 30, L: 36, XL: 32 } },
+  denim: { code: 'KP-D023', type: 'Denim shirts', cloth: 'Light denim', sold: 80, perWeek: 30, tag: 'New', sizes: { M: 34, L: 40, XL: 36, XXL: 30 } },
+}
+export const LOW = 30
+export const PROD_STAGES = ['Cutting', 'Stitching', 'Packing']
+export const monthOf = (o: Order) => /Dec|Today|Yesterday|Just now/.test(o.placed) || /^(Sat|Fri|Thu|Wed|Tue|Mon|Sun), \d+ Dec/.test(o.placed)
