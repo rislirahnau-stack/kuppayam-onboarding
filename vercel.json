@@ -4,6 +4,16 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "kuppayam-case-study.vercel.app"
+        }
+      ],
+      "destination": "/case-study/index.html"
+    },
+    {
       "source": "/case-study",
       "destination": "/case-study/index.html"
     },
