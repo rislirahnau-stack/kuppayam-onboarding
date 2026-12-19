@@ -34,8 +34,8 @@ const LAYERS: Record<string, [string, number, number, number][]> = {
   sms: [['w1', 228.5, 230, 36.5], ['w2', 220, 219, 53.5], ['w3', 212, 208, 70], ['badge', 302.5, 198.5, 124], ['lock', 547, 631, 59.5]],
   area: [['waves', 183, 480, 291], ['boat', 249, 511, 30], ['ring', 345, 494, 98], ['pinV', 264, 360, 86.5], ['pinM', 535, 415, 81.5], ['pinF', 431, 528, 72], ['pinK', 335, 392, 118]],
   shops: [['trolley', 302.5, 529, 72.5], ['tag1', 164, 279.5, 142.5], ['tag2', 292, 362.5, 138.5], ['tag3', 418.5, 419.5, 139], ['tag4', 548, 504.5, 132.5]],
-  office: [['status', 503, 239, 213.5]],
-  approved: [['conf1', 264, 304.5, 233], ['conf2', 227, 304.5, 257.5], ['person', 336.5, 452, 42.5], ['badge', 273, 236, 230]],
+  office: [['status', 503, 239, 158]],
+  approved: [['conf1', 264, 379, 233], ['conf2', 227, 341.5, 257.5], ['person', 336.5, 452, 42.5], ['badge', 301, 236, 174]],
 }
 // Shop tags in the shops scene, left to right.
 const SHOP_ORDER = ['fh', 'tm', 'rg', 'sp']
@@ -497,7 +497,7 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
               if (tagIdx >= 0 && !shopIds.includes(SHOP_ORDER[tagIdx])) return null
               return <img key={name} src={`/scenes/${s}/${name}.webp`} alt="" className={`ly ly-${name}`} style={{ left: x, top: y, width: w }} />
             })}
-            {s === 'office' && <span className="tick" />}
+            {s === 'office' && <><span className="tick" /><span className="sdot"><i /></span></>}
           </div>
         ))}
         <div className="clouds">
