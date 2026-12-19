@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import wordmark from './assets/wordmark.svg'
 import Loading from './Loading'
 import Dashboard from './Dashboard'
-import { LANGS, makeT, type Lang, type T } from './i18n'
+import { makeT, type Lang, type T } from './i18n'
 import {
   ArrowLeft, ArrowRight, Box, Check, ChevronDown, Clipboard, Hourglass, Lock,
   Message, Share, Shield, Wallet,
@@ -48,7 +48,7 @@ const fmtPhone = (d: string) => (d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}`
 const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>('en')
+  const [lang] = useState<Lang>('en')
   const t = useMemo(() => makeT(lang), [lang])
   const [view, setView] = useState<'onboarding' | 'loading' | 'dashboard'>(() => (/^#\/(dashboard|orders|messages)/.test(location.hash) ? 'dashboard' : 'onboarding'))
   const [step, setStep] = useState<Step>(0)
@@ -137,21 +137,6 @@ export default function App() {
           {step === 5 && <StepApproved t={t} firstName={firstName} shopCount={pickedCount} onOpen={openDashboard} />}
         </section>
 
-        <footer className="foot">
-          <div className="seg" role="radiogroup" aria-label="Language">
-            {LANGS.map((l) => (
-              <button
-                key={l.id}
-                role="radio"
-                aria-checked={lang === l.id}
-                className={lang === l.id ? 'on' : ''}
-                onClick={() => setLang(l.id)}
-              >
-                {l.label}
-              </button>
-            ))}
-          </div>
-        </footer>
       </main>
 
       <Panel t={t} step={step} firstName={firstName} shopCount={pickedCount} shopNames={shops.filter((s) => picked.has(s.id)).map((s) => s.name)} shopIds={[...picked]} and={lang === 'ml' ? '' : 'and'} />
