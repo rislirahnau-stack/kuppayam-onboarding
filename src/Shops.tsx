@@ -21,8 +21,8 @@ const RECEIVED: Partial<Record<ShopId, { amt: number; when: string }[]>> = {
 }
 
 type Tab = 'all' | 'follow' | 'credit'
-export default function Shops({ orders, q, open, say, newOrder, message, paid }: { orders: Order[]; q: string; open: (id: ShopId) => void; say: (t: string) => void; newOrder: (s: ShopId) => void; message: (s: ShopId) => void; paid: Set<ShopId> }) {
-  const [tab, setTab] = useState<Tab>('all')
+export default function Shops({ orders, q, open, say, later, paid, start = 'all' }: { orders: Order[]; q: string; open: (id: ShopId) => void; say: (t: string) => void; later: (what: string) => void; paid: Set<ShopId>; start?: Tab }) {
+  const [tab, setTab] = useState<Tab>(start)
   const [sent, setSent] = useState<Set<ShopId>>(new Set())
   const due = (id: ShopId) => (paid.has(id) ? undefined : SHOPS[id].due)
   const follow = SHOP_IDS.filter((id) => SHOPS[id].idle)
@@ -34,7 +34,7 @@ export default function Shops({ orders, q, open, say, newOrder, message, paid }:
   const limit = credit.reduce((a, id) => a + SHOPS[id].limit, 0)
 
   return (
-    <>
+    <div className="pz">
       <section className="kpis3">
         <div className="kpi"><span className="kh">Active shops</span><b>{SHOP_IDS.length - follow.length}</b><em>Ordered in the last 30 days</em></div>
         <div className="kpi"><span className="kh">Need follow up</span><b className="o">{follow.length}</b><em>No order for 30+ days</em></div>
@@ -46,10 +46,10 @@ export default function Shops({ orders, q, open, say, newOrder, message, paid }:
             <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}<span className="n">{n}</span></button>
           ))}
         </div>
-        <button className="soft" onClick={() => say('Adding a shop is the next screen we build. You can see it in the Figma prototype now.')}><Plus size={17} /> Add shop</button>
+        <button className="soft" onClick={() => later('Add shop')}><Plus size={17} /> Add shop</button>
       </div>
       <div className="pg-split">
-        <section className="dcard sl">
+        <section className="dcard tbl">
           <div className="ch"><div><h2>{tab === 'follow' ? 'Follow up' : tab === 'credit' ? 'On credit' : 'All shops'}</h2><p>Latest order first</p></div></div>
           <table>
             <thead><tr><th>Shop</th><th>Last order</th><th>Usually</th><th>This month</th><th>Payment</th><th /></tr></thead>
@@ -86,8 +86,7 @@ export default function Shops({ orders, q, open, say, newOrder, message, paid }:
           <button className="soft wide" disabled={follow.every((id) => sent.has(id))} onClick={() => { setSent(new Set(follow)); say(`New designs sent to ${follow.map((id) => SHOPS[id].name).join(', ')}.`) }}><Chat size={16} /> {follow.every((id) => sent.has(id)) ? 'Sent to all' : `Send new designs to all ${follow.length}`}</button>
         </aside>
       </div>
-      <span className="hid">{message.name}{newOrder.name}</span>
-    </>
+    </div>
   )
 }
 
@@ -104,7 +103,7 @@ export function ShopDetail({ id, orders, say, newOrder, message, paid, markPaid 
   const dueOrder = mine.find((o) => o.due)
 
   return (
-    <>
+    <div className="pz">
       <section className="dcard shd">
         <span className="ini big">{id}</span>
         <div className="shn">
@@ -131,7 +130,7 @@ export function ShopDetail({ id, orders, say, newOrder, message, paid, markPaid 
       </section>
 
       <div className="pg-split">
-        <section className="dcard sl so">
+        <section className="dcard tbl so">
           <div className="ch"><div><h2>Orders</h2><p>Latest first · {mine.length ? `showing ${mine.length}` : 'none in this demo'}</p></div></div>
           {mine.length ? (
             <table>
@@ -180,6 +179,6 @@ export function ShopDetail({ id, orders, say, newOrder, message, paid, markPaid 
           </aside>
         </div>
       </div>
-    </>
+    </div>
   )
 }
