@@ -94,7 +94,7 @@ export default function App() {
           {step === 2 && (
             <StepDetails
               t={t} name={name} setName={setName} area={area} setArea={setArea}
-              lang={lang} setLang={setLang} onBack={() => go(1)} onNext={() => go(3)}
+              onBack={() => go(1)} onNext={() => go(3)}
             />
           )}
           {step === 3 && (
@@ -292,16 +292,13 @@ function StepCode({ t, phoneFull, onBack, onNext }: { t: T; phoneFull: string; o
 
 function StepDetails(props: {
   t: T; name: string; setName: (s: string) => void; area: string; setArea: (s: string) => void
-  lang: Lang; setLang: (l: Lang) => void; onBack: () => void; onNext: () => void
+  onBack: () => void; onNext: () => void
 }) {
-  const { t, name, setName, area, setArea, lang, setLang, onBack, onNext } = props
+  const { t, name, setName, area, setArea, onBack, onNext } = props
   const [touched, setTouched] = useState(false)
   const nameOk = name.trim().length > 1
   const areaOk = area !== ''
   const ok = nameOk && areaOk
-  const langs: { id: Lang; label: string }[] = [
-    { id: 'en', label: 'English' }, { id: 'ml', label: 'മലയാളം' },
-  ]
   return (
     <>
       <Eyebrow tone="green" icon={<Check size={14} />}>{t('Number verified')}</Eyebrow>
@@ -324,19 +321,6 @@ function StepDetails(props: {
         {touched && !areaOk
           ? <small className="err">{t('Please pick your district.')}</small>
           : <small>{t('Pick the district you look after.')}</small>}
-      </div>
-      <div className="field">
-        <span className="label">{t('App language')}</span>
-        <div className="chips" role="radiogroup" aria-label={t('App language')}>
-          {langs.map((l) => (
-            <button
-              key={l.id} role="radio" aria-checked={lang === l.id}
-              className={lang === l.id ? 'on' : ''} onClick={() => setLang(l.id)}
-            >
-              {lang === l.id && <Check size={14} />} {l.label}
-            </button>
-          ))}
-        </div>
       </div>
       <Cta onClick={() => (ok ? onNext() : setTouched(true))}>{t('Continue')}</Cta>
       <BackLink t={t} onClick={onBack} />
