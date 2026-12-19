@@ -202,11 +202,14 @@ small.err, .field small.err { color: #b42318; }
   overflow: hidden;
   background: var(--panel);
 }
-/* Scene stage: drawn at 796×868 and scaled to cover the panel, anchored top-centre so short panels crop the ground, not the sky under the text. */
+/* Scene stage: drawn at 796×868, scaled to cover the panel and placed by JS so the drawing stays below the heading. */
 .stage {
   position: absolute; left: 50%; top: 0; width: 796px; height: 868px;
   transform-origin: 50% 0;
+  transition: transform .45s ease;
 }
+/* When the picture is shrunk to fit a short screen, its side edges fade into the panel. */
+.stage.narrow { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
 /* Old scene fades out first, then the new one fades in, so two pictures never mix. */
 .sc {
   position: absolute; inset: 0;
@@ -239,7 +242,7 @@ small.err, .field small.err { color: #b42318; }
 .sc.on .ly-pinF { animation-delay: .6s; }
 .sc.on .ly-pinK { animation-delay: .85s; }
 .sc.on .ly-ring { transform-origin: 50% 50%; animation: ring 3.2s ease-out 1.4s infinite both; }
-@keyframes ring { from { transform: scale(.7); opacity: 0; } 20% { opacity: .9; } to { transform: scale(1.15); opacity: 0; } }
+@keyframes ring { from { transform: scale(.7); opacity: 0; } 25% { opacity: .7; } to { transform: scale(1); opacity: 0; } }
 .sc.on .ly-boat { transform-origin: 50% 90%; animation: sway 4s ease-in-out infinite alternate; }
 @keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 .sc.on .ly-waves { animation: waves 4.5s ease-in-out infinite alternate; }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import wordmark from './assets/wordmark.svg'
 import { LANGS, makeT, type Lang, type T } from './i18n'
 import {
@@ -476,19 +476,34 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
   ]
   const [chip, head, sub] = copy[step]
   const stageRef = useRef<HTMLDivElement>(null)
-  const [scale, setScale] = useState(1)
-  useEffect(() => {
+  const copyRef = useRef<HTMLDivElement>(null)
+  const [fit, setFit] = useState({ scale: 1, y: 0, narrow: false })
+  useLayoutEffect(() => {
     const el = stageRef.current?.parentElement
     if (!el) return
-    const fit = () => setScale(Math.max(el.clientWidth / 796, el.clientHeight / 868))
-    fit()
-    const ro = new ResizeObserver(fit)
+    // Cover the panel, sit the picture on the bottom edge, but never let the drawing
+    // (which starts ~190px down the scene) climb under the heading text.
+    const measure = () => {
+      const W = el.clientWidth, H = el.clientHeight
+      const c = copyRef.current
+      const textBottom = c ? c.offsetTop + c.offsetHeight + 16 : 0
+      const cover = Math.max(W / 796, H / 868)
+      // The drawing runs from ~190 to ~740 in the scene. Shrink a little (never below 85%)
+      // if that is what it takes to show all of it under the heading.
+      const scale = Math.max(Math.min(cover, (H - textBottom) / 550), cover * 0.85)
+      const y = Math.max(H - 868 * scale, textBottom - 190 * scale)
+      const narrow = 796 * scale < W - 1
+      setFit(f => (Math.abs(f.scale - scale) < 1e-3 && Math.abs(f.y - y) < 0.5 && f.narrow === narrow ? f : { scale, y, narrow }))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
     ro.observe(el)
+    if (copyRef.current) ro.observe(copyRef.current)
     return () => ro.disconnect()
-  }, [])
+  }, [step, sub])
   return (
     <aside className="panel" aria-label="Illustration">
-      <div className="stage" ref={stageRef} style={{ transform: `translateX(-50%) scale(${scale})` }} aria-hidden="true">
+      <div className={`stage${fit.narrow ? ' narrow' : ''}`} ref={stageRef} style={{ transform: `translate(-50%, ${fit.y}px) scale(${fit.scale})` }} aria-hidden="true">
         {SCENES.map((s, i) => (
           <div key={s} className={`sc sc-${s}${i === step ? ' on' : ''}`}>
             <img src={`/scenes/${s}.webp`} alt="" className="base" />
@@ -503,10 +518,10 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
         <div className="clouds">
           <Cloud x={560} y={70} w={90} bump={41} dx={23} cls="c1" />
           <Cloud x={690} y={120} w={70} bump={32} dx={18} cls="c2" />
-          <Cloud x={step < 3 ? 60 : 40} y={[330, 320, 300, 300, 300, 300][step]} w={60} bump={27} dx={15} cls="c3" />
+          <Cloud x={50} y={310} w={60} bump={27} dx={15} cls="c3" />
         </div>
       </div>
-      <div className="panel-copy" key={step}>
+      <div className="panel-copy" key={step} ref={copyRef}>
         <span className="pchip">{chip}</span>
         <h2>{head}</h2>
         <p>{sub}</p>
