@@ -12,6 +12,7 @@ const ML: Dict = {
   'Step {n} of 4': 'ഘട്ടം {n} / 4',
   'All steps done': 'എല്ലാ ഘട്ടങ്ങളും കഴിഞ്ഞു',
   'Done': 'പൂർത്തിയായി',
+  'Checking your details': 'നിങ്ങളുടെ വിവരങ്ങൾ നോക്കുന്നു',
   "Today's dispatch": 'ഇന്നത്തെ ഡിസ്പാച്ച്',
   'T-shirts': 'ടി-ഷർട്ട്',
   'Shirts': 'ഷർട്ട്',
