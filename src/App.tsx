@@ -5,7 +5,7 @@ import Dashboard from './Dashboard'
 import { makeT, type Lang, type T } from './i18n'
 import {
   ArrowLeft, ArrowRight, Box, Check, ChevronDown, Clipboard, Hourglass, Lock,
-  Message, Share, Shield, Wallet,
+  Help, Message, Share, Shield, Wallet,
 } from './components/Icons'
 
 const PROTOTYPE_URL =
@@ -102,7 +102,6 @@ export default function App() {
           <div className="brand">
             <Logo />
             <img src={wordmark} width={124} height={23} alt="Kuppayam" />
-            <span className="tag">WHOLESALE</span>
           </div>
           <div className="progress" aria-label={stepLabel}>
             <span>{stepLabel}</span>
@@ -137,6 +136,10 @@ export default function App() {
           {step === 5 && <StepApproved t={t} firstName={firstName} shopCount={pickedCount} onOpen={openDashboard} />}
         </section>
 
+        <footer className="foot">
+          <span />
+          <HelpLink t={t} />
+        </footer>
       </main>
 
       <Panel t={t} step={step} firstName={firstName} shopCount={pickedCount} shopNames={shops.filter((s) => picked.has(s.id)).map((s) => s.name)} shopIds={[...picked]} and={lang === 'ml' ? '' : 'and'} />
@@ -200,6 +203,29 @@ const GoogleG = () => (
   </svg>
 )
 
+function PrivacyNote({ t }: { t: T }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="privacy">
+      <p>
+        <Lock size={14} /> {t('We only use your email to sign you in.')}{' '}
+        <button type="button" className="textlink u" aria-expanded={open} onClick={() => setOpen((o) => !o)}>{t('Privacy')}</button>
+      </p>
+      {open && <p className="pmore">{t('Your email is only used to sign you in and to tell you when the office approves you. It is not shared with shops or anyone else.')}</p>}
+    </div>
+  )
+}
+
+function HelpLink({ t }: { t: T }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="helpwrap">
+      {open && <p className="helppop" role="status">{t('Stuck? Ask the Kuppayam office to send your invite again. The same Google account or email logs you in next time.')}</p>}
+      <button type="button" className="help" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Help size={16} /> <span>{t('Need help?')}</span></button>
+    </div>
+  )
+}
+
 function StepSignIn({ t, email, setEmail, onGoogle, onNext }: { t: T; email: string; setEmail: (s: string) => void; onGoogle: () => void; onNext: () => void }) {
   const [touched, setTouched] = useState(false)
   const ok = EMAIL_RE.test(email.trim())
@@ -210,7 +236,7 @@ function StepSignIn({ t, email, setEmail, onGoogle, onNext }: { t: T; email: str
       <Headline light={t('Welcome to the')} bold={t('Kuppayam team.')} />
       <p className="sub">{t('Sign in with Google or the email the office invited.')}</p>
       <button type="button" className="gbtn" onClick={onGoogle}><span className="gchip"><GoogleG /></span>{t('Continue with Google')}</button>
-      <div className="ordiv"><span className="ln" />{t('or use your email')}<span className="ln" /></div>
+      <div className="ordiv"><span className="ln" />{t('or')}<span className="ln" /></div>
       <form className="field" onSubmit={(e) => { e.preventDefault(); submit() }}>
         <label htmlFor="email">{t('Email')}</label>
         <input
@@ -218,12 +244,10 @@ function StepSignIn({ t, email, setEmail, onGoogle, onNext }: { t: T; email: str
           value={email} placeholder={t('Enter your email')} aria-invalid={touched && !ok}
           onChange={(e) => setEmail(e.target.value.replace(/\s/g, ''))}
         />
-        <small className={touched && !ok ? 'err' : ''}>
-          {touched && !ok ? t('Enter an email like name@gmail.com.') : t('We send a 6-digit code to this email.')}
-        </small>
+        {touched && !ok && <small className="err">{t('Enter an email like name@gmail.com.')}</small>}
         <button type="submit" className="cta">{t('Email me a code')} <ArrowRight size={18} /></button>
       </form>
-      <p className="note">{t('We only use your email to sign you in. Already joined? The same Google account or email logs you in.')}</p>
+      <PrivacyNote t={t} />
     </>
   )
 }
@@ -319,7 +343,7 @@ function StepDetails(props: {
   const ok = nameOk && areaOk
   return (
     <>
-      <Eyebrow tone="green" icon={<Check size={14} />}>{t('Number verified')}</Eyebrow>
+      <Eyebrow tone="green" icon={<Check size={14} />}>{t('Email verified')}</Eyebrow>
       <Headline light={t('Tell us')} bold={t('about you.')} />
       <p className="sub">{t('The office uses your name and district to match you with the right shops.')}</p>
       <div className="field">
