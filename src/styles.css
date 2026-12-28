@@ -507,3 +507,40 @@ small.err, .field small.err { color: #b42318; }
 .helppop { position: absolute; right: 0; bottom: 32px; width: 280px; margin: 0; padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px -12px rgba(35, 25, 18, .25); font-size: 12.5px; line-height: 18px; color: var(--ink2); }
 .help { color: var(--muted); font-weight: 400; }
 .help:hover { color: var(--ink2); }
+
+/* ---------- Premium motion: depth, slow camera, warm light ---------- */
+/* Layers, far to near: sky glow → scene → clouds → sun and haze. --px/--py come from the pointer (-1…1). */
+.panel { --px: 0; --py: 0; }
+.sky {
+  position: absolute; inset: -40px; pointer-events: none;
+  background: radial-gradient(120% 70% at 78% 8%, #fff3e0 0%, rgba(255, 243, 224, 0) 60%), linear-gradient(180deg, #fdebd3 0%, rgba(253, 235, 211, 0) 55%);
+  transform: translate(calc(var(--px) * -6px), calc(var(--py) * -4px));
+}
+.sc.on .cam { animation: cam 26s ease-in-out infinite alternate; }
+.cam { position: absolute; inset: 0; transform: scale(1.04); transform-origin: 55% 70%; translate: calc(var(--px) * 10px) calc(var(--py) * 6px); }
+@keyframes cam {
+  from { transform: scale(1.04) translate(0, 0); }
+  to { transform: scale(1.08) translate(-8px, -5px); }
+}
+.clouds { translate: calc(var(--px) * 22px) calc(var(--py) * 12px); }
+/* Scene change: the new picture comes into focus, like a camera. */
+.sc { filter: blur(6px); transition: opacity .22s ease, transform 0s linear .22s, filter .22s ease; }
+.sc.on { filter: blur(0); transition: opacity .5s ease .2s, transform 1s cubic-bezier(.16, .8, .24, 1) .2s, filter .7s ease .2s; }
+/* Warm sun light from the top right, breathing slowly. */
+.sun {
+  position: absolute; right: -140px; top: -160px; width: 520px; height: 520px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 214, 160, .55) 0%, rgba(255, 214, 160, .18) 38%, rgba(255, 214, 160, 0) 70%);
+  mix-blend-mode: soft-light; animation: sun 9s ease-in-out infinite alternate;
+  translate: calc(var(--px) * 30px) calc(var(--py) * 18px);
+}
+@keyframes sun { from { opacity: .7; scale: 1; } to { opacity: 1; scale: 1.08; } }
+/* Haze at the far edge, so the drawing seems to go back into the distance. */
+.haze {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(253, 241, 226, .55) 0%, rgba(253, 241, 226, 0) 34%), linear-gradient(0deg, rgba(64, 40, 20, .06) 0%, rgba(64, 40, 20, 0) 22%);
+}
+.panel-copy { z-index: 2; }
+@media (prefers-reduced-motion: reduce) {
+  .sc.on .cam, .sun { animation: none; }
+  .sc, .sc.on { filter: none; }
+}
