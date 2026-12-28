@@ -3,6 +3,7 @@ import wordmark from './assets/wordmark.svg'
 import Loading from './Loading'
 import Dashboard from './Dashboard'
 import { makeT, type Lang, type T } from './i18n'
+import { currentSession, live, loadData, myStaff, saveStaff, sendLink, signOut, supabase } from './db'
 import {
   ArrowLeft, ArrowRight, Box, Check, ChevronDown, Lock, Help, Message,
 } from './components/Icons'
@@ -47,8 +48,15 @@ const GOOGLE_NAME = 'Ahnas K'
 export default function App() {
   const [lang] = useState<Lang>('en')
   const t = useMemo(() => makeT(lang), [lang])
-  const [view, setView] = useState<'onboarding' | 'loading' | 'dashboard'>(() => (/^#\/(dashboard|orders|messages|shops|payments|catalogue|stock|sales|settings|help|ai-design)/.test(location.hash) ? 'dashboard' : 'onboarding'))
+  const [view, setView] = useState<'checking' | 'onboarding' | 'loading' | 'dashboard'>(() => (live ? 'checking' : /^#\/(dashboard|orders|messages|shops|payments|catalogue|stock|sales|settings|help|ai-design)/.test(location.hash) ? 'dashboard' : 'onboarding'))
+  const [userId, setUserId] = useState('')
+  const viewRef = useRef(view)
+  viewRef.current = view
+  const [busy, setBusy] = useState(false)
+  const [authErr, setAuthErr] = useState('')
   const [step, setStep] = useState<Step>(0)
+  const stepRef = useRef(step)
+  stepRef.current = step
   const [email, setEmail] = useState('')
   const [viaGoogle, setViaGoogle] = useState(false)
   const [name, setName] = useState('')
@@ -70,15 +78,57 @@ export default function App() {
     if (next) new Image().src = `/scenes/${next}.webp`
   }, [step])
 
+  // Real sign-in: pick up the session (also when the email link brings the user back),
+  // then open the dashboard for known staff, or ask new staff for their details.
   useEffect(() => {
+    if (!supabase) return
+    const enter = async () => {
+      const session = await currentSession()
+      if (/[?&]code=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash)
+      if (!session) { if (location.hash) history.replaceState(null, '', location.pathname); setView('onboarding'); return }
+      setUserId(session.user.id)
+      setEmail(session.user.email ?? '')
+      const me = await myStaff(session.user.id)
+      if (!me) { setStep(2); setView('onboarding'); return }
+      setName(me.full_name)
+      setArea(me.district ?? '')
+      const err = await loadData()
+      if (err) { setAuthErr(err); setView('onboarding'); return }
+      if (!/^#\/[a-z]/.test(location.hash)) history.replaceState(null, '', location.pathname + '#/dashboard')
+      setView('dashboard')
+    }
+    enter()
+    // The link usually opens in a new tab; this tab moves on too once that tab signs in.
+    const { data } = supabase.auth.onAuthStateChange((e) => { if (e === 'SIGNED_IN' && viewRef.current === 'onboarding' && stepRef.current === 1) setTimeout(enter, 0) })
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    if (live) return
     const onHash = () => setView(/^#\/(dashboard|orders|messages|shops|payments|catalogue|stock|sales|settings|help|ai-design)/.test(location.hash) ? 'dashboard' : 'onboarding')
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
   const [joined, setJoined] = useState(false)
-  const openDashboard = () => { setJoined(true); setView('loading'); window.scrollTo({ top: 0 }) }
+  const openDashboard = async () => {
+    if (live) {
+      setBusy(true); setAuthErr('')
+      const err = (await saveStaff({ id: userId, full_name: name.trim(), district: area, email })) ?? (await loadData())
+      setBusy(false)
+      if (err) { setAuthErr(err); return }
+    }
+    setJoined(true); setView('loading'); window.scrollTo({ top: 0 })
+  }
+  const emailLink = async () => {
+    if (!live) { setViaGoogle(false); go(1); return }
+    setBusy(true); setAuthErr('')
+    const err = await sendLink(email.trim().toLowerCase())
+    setBusy(false)
+    if (err) setAuthErr(err)
+    else { setViaGoogle(false); go(1) }
+  }
   const loaded = useCallback(() => { history.pushState(null, '', '#/dashboard'); setView('dashboard') }, [])
-  const restart = () => { history.pushState(null, '', location.pathname); setStep(0); setView('onboarding'); window.scrollTo({ top: 0 }) }
+  const restart = async () => { await signOut(); setUserId(''); history.pushState(null, '', location.pathname); setStep(0); setView('onboarding'); window.scrollTo({ top: 0 }) }
 
   const go = (s: Step) => {
     setStep(s)
@@ -93,6 +143,7 @@ export default function App() {
   const pos = viaGoogle && step === 2 ? 2 : step + 1
   const stepLabel = t('Step {n} of {total}', { n: pos, total })
 
+  if (view === 'checking') return null
   if (view === 'loading') return <Loading name={name || 'Ahnas K'} onDone={loaded} />
   if (view === 'dashboard') return <Dashboard name={name || 'Ahnas K'} welcome={joined ? `Welcome to Kuppayam, ${firstName || 'Ahnas'} 👋` : undefined} phone="98470 12345" prototypeUrl={PROTOTYPE_URL} onRestart={restart} />
 
@@ -115,12 +166,14 @@ export default function App() {
         </header>
 
         <section className="body" key={step}>
-          {step === 0 && <StepSignIn t={t} email={email} setEmail={setEmail} onGoogle={() => { setViaGoogle(true); if (!name.trim()) setName(GOOGLE_NAME); go(2) }} onNext={() => { setViaGoogle(false); go(1) }} />}
-          {step === 1 && <StepCode t={t} email={signedInAs} onBack={() => go(0)} onNext={() => go(2)} />}
+          {step === 0 && <StepSignIn t={t} email={email} setEmail={setEmail} busy={busy} err={authErr} onGoogle={() => { if (live) { setAuthErr(t('Google sign-in is coming soon. Please use your email for now.')); return } setViaGoogle(true); if (!name.trim()) setName(GOOGLE_NAME); go(2) }} onNext={emailLink} />}
+          {step === 1 && (live
+            ? <StepLink t={t} email={signedInAs} onBack={() => { setAuthErr(''); go(0) }} resend={() => sendLink(signedInAs)} />
+            : <StepCode t={t} email={signedInAs} onBack={() => go(0)} onNext={() => go(2)} />)}
           {step === 2 && (
             <StepDetails
-              t={t} name={name} setName={setName} area={area} setArea={setArea} viaGoogle={viaGoogle}
-              onBack={() => go(viaGoogle ? 0 : 1)} onNext={openDashboard}
+              t={t} name={name} setName={setName} area={area} setArea={setArea} viaGoogle={viaGoogle} busy={busy} err={authErr}
+              onBack={live ? undefined : () => go(viaGoogle ? 0 : 1)} onNext={openDashboard}
             />
           )}
         </section>
@@ -215,7 +268,7 @@ function HelpLink({ t }: { t: T }) {
   )
 }
 
-function StepSignIn({ t, email, setEmail, onGoogle, onNext }: { t: T; email: string; setEmail: (s: string) => void; onGoogle: () => void; onNext: () => void }) {
+function StepSignIn({ t, email, setEmail, onGoogle, onNext, busy, err }: { t: T; email: string; setEmail: (s: string) => void; onGoogle: () => void; onNext: () => void; busy?: boolean; err?: string }) {
   const [touched, setTouched] = useState(false)
   const ok = EMAIL_RE.test(email.trim())
   const submit = () => (ok ? onNext() : setTouched(true))
@@ -234,7 +287,8 @@ function StepSignIn({ t, email, setEmail, onGoogle, onNext }: { t: T; email: str
           onChange={(e) => setEmail(e.target.value.replace(/\s/g, ''))}
         />
         {touched && !ok && <small className="err">{t('Enter an email like name@gmail.com.')}</small>}
-        <button type="submit" className="cta">{t('Email me a code')} <ArrowRight size={18} /></button>
+        {err && <small className="err" role="alert">{err}</small>}
+        <button type="submit" className="cta" disabled={busy}>{busy ? t('Sending…') : live ? t('Email me a sign-in link') : t('Email me a code')} <ArrowRight size={18} /></button>
       </form>
       <PrivacyNote t={t} />
     </>
@@ -319,13 +373,44 @@ function StepCode({ t, email, onBack, onNext }: { t: T; email: string; onBack: (
   )
 }
 
+// Real sign-in for now: Supabase emails a link. The code screen comes back with our own email service.
+function StepLink({ t, email, onBack, resend }: { t: T; email: string; onBack: () => void; resend: () => Promise<string | null> }) {
+  const [left, setLeft] = useState(60)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  useEffect(() => {
+    if (left <= 0) return
+    const id = setTimeout(() => setLeft((l) => l - 1), 1000)
+    return () => clearTimeout(id)
+  }, [left])
+  return (
+    <>
+      <Eyebrow icon={<Message size={14} />}>{t('Link sent by email')}</Eyebrow>
+      <Headline light={t('Check your')} bold={t('email.')} />
+      <p className="sub">{t('Open the email from Kuppayam and tap Sign in. Use this phone or computer. Check spam if you don\'t see it.')}</p>
+      <div className="sentto">
+        {t('Sent to')} {email} ·{' '}
+        <button type="button" className="textlink" onClick={onBack}>{t('Change email')}</button>
+      </div>
+      <p className="note">
+        {t("Didn't get the email?")}{' '}
+        {left > 0 ? (
+          <>{t('Resend in')} {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</>
+        ) : (
+          <button className="textlink" onClick={async () => { setLeft(60); const e = await resend(); setMsg(e ? { ok: false, text: e } : { ok: true, text: t('New link sent.') }) }}>{t('Resend link')}</button>
+        )}
+        {msg && <span className={msg.ok ? 'ok' : 'err'}> · {msg.text}</span>}
+      </p>
+    </>
+  )
+}
+
 /* ---------- OB3 ---------- */
 
 function StepDetails(props: {
   t: T; name: string; setName: (s: string) => void; area: string; setArea: (s: string) => void; viaGoogle: boolean
-  onBack: () => void; onNext: () => void
+  onBack?: () => void; onNext: () => void; busy?: boolean; err?: string
 }) {
-  const { t, name, setName, area, setArea, viaGoogle, onBack, onNext } = props
+  const { t, name, setName, area, setArea, viaGoogle, onBack, onNext, busy, err } = props
   const fromGoogle = viaGoogle && name === GOOGLE_NAME
   const [touched, setTouched] = useState(false)
   const nameOk = name.trim().length > 1
@@ -354,8 +439,9 @@ function StepDetails(props: {
           ? <small className="err">{t('Please pick your district.')}</small>
           : <small>{t('Pick the district you look after.')}</small>}
       </div>
-      <Cta onClick={() => (ok ? onNext() : setTouched(true))}>{t('Open my dashboard')}</Cta>
-      <BackLink t={t} onClick={onBack} />
+      {err && <small className="err" role="alert">{err}</small>}
+      <Cta disabled={busy} onClick={() => (ok ? onNext() : setTouched(true))}>{busy ? t('Saving…') : t('Open my dashboard')}</Cta>
+      {onBack && <BackLink t={t} onClick={onBack} />}
     </>
   )
 }
@@ -369,7 +455,7 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
     : `${shopNames[0] ?? ''}.`
   const copy: [string, string, string][] = [
     [t("WHOLESALE · MEN'S WEAR"), t("Men's wear for Kerala shops."), t('Sent to shops by courier, bus parcel or lorry.')],
-    [t('KEEPS YOUR ACCOUNT SAFE'), t('Only your email can sign in.'), t('No password to remember. Each code works once.')],
+    [t('KEEPS YOUR ACCOUNT SAFE'), t('Only your email can sign in.'), live ? t('No password to remember. Each link works once.') : t('No password to remember. Each code works once.')],
     [t('WHY WE ASK'), t('One district, one shop list.'), t('Shops in other districts go to other staff.')],
     [
       t('YOUR SHOPS'),

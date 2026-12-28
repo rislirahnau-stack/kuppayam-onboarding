@@ -16,6 +16,7 @@ import AiDesign from './AiDesign'
 import AddShop, { type NewShop } from './AddShop'
 import AddDesign, { type NewDesign } from './AddDesign'
 import { pic, DESIGNS, DESIGN_IDS, ORDERS, SHOPS, SHOP_IDS, STOCK, inr, nowTime, sizeRange, statusOf, type Order, type ShopId } from './data'
+import { dbSaveDesign, dbSaveOrder, dbSaveShop, dbUpdateOrder } from './db'
 import './dashboard.css'
 import './pages.css'
 import './more.css'
@@ -173,9 +174,11 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart, welcom
     setPaid((x) => new Set(x).add(id))
     if (d) setGot((g) => [{ shop: id, amt: d.amt, how: 'UPI · marked by you', when: 'Just now' }, ...g])
   }
+  const saveFail = (e: string | null) => { if (e) setToast({ text: `Not saved online: ${e}` }) }
   const saveShop = ({ id, shop, sendLink }: NewShop) => {
     SHOPS[id] = shop
     SHOP_IDS.unshift(id)
+    dbSaveShop(id, shop).then(saveFail)
     bump((n) => n + 1)
     go('shop', id)
     say(sendLink ? `${shop.name} saved. Welcome message with the shop link is ready to send on WhatsApp.` : `${shop.name} saved to your shops.`)
@@ -184,6 +187,7 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart, welcom
     DESIGNS[id] = d
     DESIGN_IDS.unshift(id)
     setStock((x) => ({ ...x, [id]: s }))
+    dbSaveDesign(id, d, s).then(saveFail)
     setCatStart(id)
     go('catalogue')
     say(share ? `${d.name} added. The new-arrival message is ready to send to shops on WhatsApp.` : `${d.name} added to the catalogue.`)
@@ -196,15 +200,16 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart, welcom
     const shop = SHOPS[o.shop].name
     const t = `Today, ${nowTime()}`
     const via = o.via.replace(' courier', '')
-    setOrders((os) => os.map((x) => {
-      if (x.id !== id) return x
+    const next = ((x: Order): Order => {
       const times = [...x.times]
       if (x.stage <= 2) { times[1] ||= 'From stock'; times[2] ||= 'From stock'; times[3] = t; return { ...x, stage: 3, times, prog: 'Packing · started now' } }
       if (x.stage === 3) { times[3] ||= t; times[4] = `${t} · ${x.via}`; return { ...x, stage: 4, times, prog: `Sent today · ${via}` } }
       times[5] = `${t} · received by shop`
       const paid = x.pay.startsWith('Paid')
       return { ...x, stage: 5, times, prog: `Delivered today · ${paid ? 'Paid' : 'Due later'}`, payTone: paid ? 'g' : undefined }
-    }))
+    })(o)
+    setOrders((os) => os.map((x) => (x.id === id ? next : x)))
+    dbUpdateOrder(next).then(saveFail)
     say(o.stage <= 2 ? `${id} is now packing.` : o.stage === 3 ? `${id} packed and sent. ${shop} got the ${o.via.toLowerCase()} details on WhatsApp.` : `${id} delivered. A thank-you message went to ${shop}.`)
   }
 
@@ -221,6 +226,7 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart, welcom
       prog: `New · dispatch ${day}`, pay: p.pay === 'UPI link' ? 'UPI link sent · not paid yet' : p.pay === 'Bank transfer' ? 'Bank details sent · not paid yet' : 'Credit · due in 30 days',
     }
     setOrders((os) => [o, ...os])
+    dbSaveOrder(o).then(saveFail)
     setTab('open'); setPick(id)
     go('orders')
     say(`${id} confirmed. ${SHOPS[p.shop].name} got the order${p.pay === 'UPI link' ? ' and a UPI link' : ''} on WhatsApp.`)
