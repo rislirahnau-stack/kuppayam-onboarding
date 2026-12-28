@@ -221,9 +221,9 @@ function StepSignIn({ t, email, setEmail, onGoogle, onNext }: { t: T; email: str
         <small className={touched && !ok ? 'err' : ''}>
           {touched && !ok ? t('Enter an email like name@gmail.com.') : t('We send a 6-digit code to this email.')}
         </small>
-        <button type="submit" className="cta soft">{t('Email me a code')} <ArrowRight size={18} /></button>
+        <button type="submit" className="cta">{t('Email me a code')} <ArrowRight size={18} /></button>
       </form>
-      <p className="note">{t('Already joined? Same Google account or email logs you in.')}</p>
+      <p className="note">{t('We only use your email to sign you in. Already joined? The same Google account or email logs you in.')}</p>
     </>
   )
 }
