@@ -3,7 +3,7 @@ import wordmark from './assets/wordmark.svg'
 import Loading from './Loading'
 import Dashboard from './Dashboard'
 import { makeT, type Lang, type T } from './i18n'
-import { currentSession, live, loadData, myStaff, saveStaff, sendLink, signOut, supabase } from './db'
+import { currentSession, live, loadData, myStaff, saveStaff, sendLink, signOut, supabase, verifyCode } from './db'
 import {
   ArrowLeft, ArrowRight, Box, Check, ChevronDown, Lock, Help, Message,
 } from './components/Icons'
@@ -50,6 +50,7 @@ export default function App() {
   const t = useMemo(() => makeT(lang), [lang])
   const [view, setView] = useState<'checking' | 'onboarding' | 'loading' | 'dashboard'>(() => (live ? 'checking' : /^#\/(dashboard|orders|messages|shops|payments|catalogue|stock|sales|settings|help|ai-design)/.test(location.hash) ? 'dashboard' : 'onboarding'))
   const [userId, setUserId] = useState('')
+  const enterRef = useRef<() => void>(() => {})
   const viewRef = useRef(view)
   viewRef.current = view
   const [busy, setBusy] = useState(false)
@@ -97,6 +98,7 @@ export default function App() {
       if (!/^#\/[a-z]/.test(location.hash)) history.replaceState(null, '', location.pathname + '#/dashboard')
       setView('dashboard')
     }
+    enterRef.current = enter
     enter()
     // The link usually opens in a new tab; this tab moves on too once that tab signs in.
     const { data } = supabase.auth.onAuthStateChange((e) => { if (e === 'SIGNED_IN' && viewRef.current === 'onboarding' && stepRef.current === 1) setTimeout(enter, 0) })
@@ -167,9 +169,9 @@ export default function App() {
 
         <section className="body" key={step}>
           {step === 0 && <StepSignIn t={t} email={email} setEmail={setEmail} busy={busy} err={authErr} onGoogle={() => { if (live) { setAuthErr(t('Google sign-in is coming soon. Please use your email for now.')); return } setViaGoogle(true); if (!name.trim()) setName(GOOGLE_NAME); go(2) }} onNext={emailLink} />}
-          {step === 1 && (live
-            ? <StepLink t={t} email={signedInAs} onBack={() => { setAuthErr(''); go(0) }} resend={() => sendLink(signedInAs)} />
-            : <StepCode t={t} email={signedInAs} onBack={() => go(0)} onNext={() => go(2)} />)}
+          {step === 1 && <StepCode t={t} email={signedInAs} onBack={() => { setAuthErr(''); go(0) }} onNext={() => go(2)}
+            verify={live ? async (c) => { const e = await verifyCode(signedInAs, c); if (!e) setTimeout(enterRef.current, 0); return e } : undefined}
+            resend={live ? () => sendLink(signedInAs) : undefined} />}
           {step === 2 && (
             <StepDetails
               t={t} name={name} setName={setName} area={area} setArea={setArea} viaGoogle={viaGoogle} busy={busy} err={authErr}
@@ -288,7 +290,7 @@ function StepSignIn({ t, email, setEmail, onGoogle, onNext, busy, err }: { t: T;
         />
         {touched && !ok && <small className="err">{t('Enter an email like name@gmail.com.')}</small>}
         {err && <small className="err" role="alert">{err}</small>}
-        <button type="submit" className="cta" disabled={busy}>{busy ? t('Sending…') : live ? t('Email me a sign-in link') : t('Email me a code')} <ArrowRight size={18} /></button>
+        <button type="submit" className="cta" disabled={busy}>{busy ? t('Sending…') : t('Email me a code')} <ArrowRight size={18} /></button>
       </form>
       <PrivacyNote t={t} />
     </>
@@ -297,9 +299,19 @@ function StepSignIn({ t, email, setEmail, onGoogle, onNext, busy, err }: { t: T;
 
 /* ---------- OB2 ---------- */
 
-function StepCode({ t, email, onBack, onNext }: { t: T; email: string; onBack: () => void; onNext: () => void }) {
+function StepCode({ t, email, onBack, onNext, verify, resend }: { t: T; email: string; onBack: () => void; onNext: () => void; verify?: (code: string) => Promise<string | null>; resend?: () => Promise<string | null> }) {
   const [code, setCode] = useState(['', '', '', '', '', ''])
-  const [left, setLeft] = useState(24)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const submit = async () => {
+    if (!full || busy) return
+    if (!verify) return onNext()
+    setBusy(true); setErr('')
+    const e = await verify(code.join(''))
+    setBusy(false)
+    if (e) setErr(e)
+  }
+  const [left, setLeft] = useState(resend ? 60 : 24)
   const [resent, setResent] = useState(false)
   const refs = useRef<(HTMLInputElement | null)[]>([])
   const full = code.every((c) => c !== '')
@@ -334,7 +346,7 @@ function StepCode({ t, email, onBack, onNext }: { t: T; email: string; onBack: (
       <Eyebrow icon={<Message size={14} />}>{t('Code sent by email')}</Eyebrow>
       <Headline light={t('Enter the')} bold={t('6-digit code.')} />
       <p className="sub">{t("Type the code from the email we sent. Check spam if you don't see it.")}</p>
-      <form className="field" onSubmit={(e) => { e.preventDefault(); if (full) onNext() }}>
+      <form className="field" onSubmit={(e) => { e.preventDefault(); submit() }}>
         <label htmlFor="otp0">{t('6-digit code')}</label>
         <div className="otp">
           {code.map((c, i) => (
@@ -357,48 +369,18 @@ function StepCode({ t, email, onBack, onNext }: { t: T; email: string; onBack: (
           {t('Sent to')} {email} ·{' '}
           <button type="button" className="textlink" onClick={onBack}>{t('Change email')}</button>
         </div>
-        <div className="demo-hint">{t('Demo: type any 6 digits, like 482913.')}</div>
-        <Cta onClick={() => full && onNext()} disabled={!full}>{t('Verify & continue')}</Cta>
+        {err && <small className="err" role="alert">{err}</small>}
+        {!verify && <div className="demo-hint">{t('Demo: type any 6 digits, like 482913.')}</div>}
+        <Cta onClick={submit} disabled={!full || busy}>{busy ? t('Checking…') : t('Verify & continue')}</Cta>
       </form>
       <p className="note">
         {t("Didn't get the email?")}{' '}
         {left > 0 ? (
           <>{t('Resend in')} 0:{String(left).padStart(2, '0')}</>
         ) : (
-          <button className="textlink" onClick={() => { setLeft(24); setResent(true) }}>{t('Resend code')}</button>
+          <button className="textlink" onClick={async () => { setLeft(resend ? 60 : 24); const e = resend ? await resend() : null; if (e) setErr(e); else setResent(true) }}>{t('Resend code')}</button>
         )}
         {resent && left > 20 && <span className="ok"> · {t('New code sent.')}</span>}
-      </p>
-    </>
-  )
-}
-
-// Real sign-in for now: Supabase emails a link. The code screen comes back with our own email service.
-function StepLink({ t, email, onBack, resend }: { t: T; email: string; onBack: () => void; resend: () => Promise<string | null> }) {
-  const [left, setLeft] = useState(60)
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
-  useEffect(() => {
-    if (left <= 0) return
-    const id = setTimeout(() => setLeft((l) => l - 1), 1000)
-    return () => clearTimeout(id)
-  }, [left])
-  return (
-    <>
-      <Eyebrow icon={<Message size={14} />}>{t('Link sent by email')}</Eyebrow>
-      <Headline light={t('Check your')} bold={t('email.')} />
-      <p className="sub">{t('Open the email from Kuppayam and tap Sign in. Use this phone or computer. Check spam if you don\'t see it.')}</p>
-      <div className="sentto">
-        {t('Sent to')} {email} ·{' '}
-        <button type="button" className="textlink" onClick={onBack}>{t('Change email')}</button>
-      </div>
-      <p className="note">
-        {t("Didn't get the email?")}{' '}
-        {left > 0 ? (
-          <>{t('Resend in')} {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</>
-        ) : (
-          <button className="textlink" onClick={async () => { setLeft(60); const e = await resend(); setMsg(e ? { ok: false, text: e } : { ok: true, text: t('New link sent.') }) }}>{t('Resend link')}</button>
-        )}
-        {msg && <span className={msg.ok ? 'ok' : 'err'}> · {msg.text}</span>}
       </p>
     </>
   )
@@ -455,7 +437,7 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
     : `${shopNames[0] ?? ''}.`
   const copy: [string, string, string][] = [
     [t("WHOLESALE · MEN'S WEAR"), t("Men's wear for Kerala shops."), t('Sent to shops by courier, bus parcel or lorry.')],
-    [t('KEEPS YOUR ACCOUNT SAFE'), t('Only your email can sign in.'), live ? t('No password to remember. Each link works once.') : t('No password to remember. Each code works once.')],
+    [t('KEEPS YOUR ACCOUNT SAFE'), t('Only your email can sign in.'), t('No password to remember. Each code works once.')],
     [t('WHY WE ASK'), t('One district, one shop list.'), t('Shops in other districts go to other staff.')],
     [
       t('YOUR SHOPS'),

@@ -11,12 +11,17 @@ export const live = !!supabase
 
 export type Staff = { id: string; full_name: string; district: string | null; email: string | null }
 
-// Email sign-in. For now Supabase emails a sign-in link (the 6-digit code needs our own
-// email service). The link comes back to this page, where the session is picked up.
+// Email sign-in: Supabase emails a 6-digit code (the email template shows {{ .Token }}).
 export async function sendLink(email: string) {
   if (!supabase) return null
   const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } })
   return error ? (/rate|seconds/i.test(error.message) ? 'Too many emails. Please wait a minute and try again.' : error.message) : null
+}
+
+export async function verifyCode(email: string, token: string) {
+  if (!supabase) return null
+  const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' })
+  return error ? (/expired|invalid/i.test(error.message) ? 'That code is wrong or too old. Check the email or send a new code.' : error.message) : null
 }
 
 export async function currentSession(): Promise<Session | null> {
