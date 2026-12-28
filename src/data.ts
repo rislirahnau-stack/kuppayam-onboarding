@@ -13,6 +13,8 @@ export const SHOPS: Record<ShopId, Shop> = {
   FC: { name: 'Fit Club', place: 'Ramanattukara', via: 'Courier', last: '1 Nov', since: '2025', limit: 30000, pays: 'UPI', usual: 'crew tees', idle: 45 },
   SZ: { name: 'Style Zone', place: 'Balussery', via: 'Bus parcel', last: '25 Oct', since: '2024', limit: 30000, pays: 'UPI', usual: 'formal shirts', idle: 52 },
 }
+// December sales per shop (1–16 Dec). Adds up to the ₹2,86,000 on Home and My sales.
+export const MONTH_SALES: Partial<Record<ShopId, number>> = { TM: 149200, SP: 64800, FH: 38400, RG: 33600 }
 export const SHOP_IDS = Object.keys(SHOPS) as ShopId[]
 
 export type DesignId = 'navy' | 'kasavu' | 'olive' | 'printed' | 'formal' | 'denim'

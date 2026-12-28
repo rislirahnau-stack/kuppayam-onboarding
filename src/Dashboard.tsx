@@ -5,9 +5,18 @@ import Orders, { type Tab } from './Orders'
 import NewOrder, { type Draft, type Line, type Placed } from './NewOrder'
 import Messages from './Messages'
 import SalesChart from './Chart'
-import { DESIGNS, ORDERS, SHOPS, inr, nowTime, sizeRange, statusOf, type Order, type ShopId } from './data'
+import Shops, { ShopDetail } from './Shops'
+import Payments, { RECEIVED_START, type Got } from './Payments'
+import Catalogue from './Catalogue'
+import Stock from './Stock'
+import Sales from './Sales'
+import Settings from './Settings'
+import HelpPage from './Help'
+import AiDesign from './AiDesign'
+import { DESIGNS, ORDERS, SHOPS, STOCK, inr, nowTime, sizeRange, statusOf, type Order, type ShopId } from './data'
 import './dashboard.css'
 import './pages.css'
+import './more.css'
 
 /* Figma "✅ FINAL pages": 01 Dashboard (side nav open), 02 (side nav closed), 03 (notifications open). */
 
@@ -57,16 +66,21 @@ const NOTES = [
 
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' }
 
-type Page = 'home' | 'orders' | 'new' | 'messages' | 'templates'
-const HASH: Record<Page, string> = { home: '#/dashboard', orders: '#/orders', new: '#/orders/new', messages: '#/messages', templates: '#/messages/templates' }
+type Page = 'home' | 'orders' | 'new' | 'messages' | 'templates' | 'shops' | 'shop' | 'payments' | 'catalogue' | 'stock' | 'sales' | 'settings' | 'help' | 'ai'
+const HASH: Record<Page, string> = { home: '#/dashboard', orders: '#/orders', new: '#/orders/new', messages: '#/messages', templates: '#/messages/templates', shops: '#/shops', shop: '#/shops/', payments: '#/payments', catalogue: '#/catalogue', stock: '#/stock', sales: '#/sales', settings: '#/settings', help: '#/help', ai: '#/ai-design' }
+const SHOP_RE = /^#\/shops\/(FH|TM|RG|SP|GP|FC|SZ)$/
 const pageFromHash = (): Page => {
   const h = location.hash
   if (h.startsWith('#/orders/new')) return 'new'
   if (h.startsWith('#/orders')) return 'orders'
   if (h.startsWith('#/messages/templates')) return 'templates'
   if (h.startsWith('#/messages')) return 'messages'
+  if (SHOP_RE.test(h)) return 'shop'
+  for (const p of ['shops', 'payments', 'catalogue', 'stock', 'sales', 'settings', 'help'] as Page[]) if (h.startsWith(HASH[p])) return p
+  if (h.startsWith('#/ai-design')) return 'ai'
   return 'home'
 }
+const shopFromHash = (): ShopId => (SHOP_RE.exec(location.hash)?.[1] as ShopId) ?? 'FH'
 const DEFAULT_DRAFT: Draft = { shop: 'RG', lines: [{ d: 'navy', sets: 10 }, { d: 'kasavu', sets: 15 }] }
 
 export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { name: string; phone: string; prototypeUrl: string; onRestart: () => void }) {
@@ -86,14 +100,23 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
   const [pick, setPick] = useState<string | null>('KP-1044')
   const [draft, setDraft] = useState<{ key: number; d: Draft }>({ key: 0, d: DEFAULT_DRAFT })
   const [unreadChats, setUnreadChats] = useState<Set<ShopId>>(new Set(['FH', 'TM', 'RG']))
+  const [shopId, setShopId] = useState<ShopId>(shopFromHash)
+  const [shopsStart, setShopsStart] = useState<'all' | 'follow' | 'credit'>('all')
+  const [paid, setPaid] = useState<Set<ShopId>>(new Set())
+  const [got, setGot] = useState<Got[]>(RECEIVED_START)
+  const [stock, setStock] = useState(STOCK)
   const searchRef = useRef<HTMLInputElement>(null)
+  const keyRef = useRef({ newOrder: () => {}, messages: () => {} })
   const unread = notes.filter((n) => n.unread).length
   const open = orders.filter((o) => o.stage < 5)
 
   const say = (text: string, link = false) => setToast({ text, link })
   const later = (what: string) => say(`${what} is the next screen we build. You can see it in the Figma prototype now.`, true)
-  const go = (p: Page) => {
-    if (p !== page) history.pushState(null, '', HASH[p])
+  const go = (p: Page, id?: ShopId) => {
+    const url = p === 'shop' ? HASH.shop + (id ?? shopId) : HASH[p]
+    if (url !== location.hash) history.pushState(null, '', url)
+    if (p === 'shop' && id) setShopId(id)
+    if (p === 'shops') setShopsStart('all')
     setPage(p); setQ(''); setBell(false); setMenu(false)
     window.scrollTo({ top: 0 })
   }
@@ -102,8 +125,10 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
     go('new')
   }
 
+  keyRef.current = { newOrder: () => newOrder(), messages: () => go('messages') }
+
   useEffect(() => {
-    const onPop = () => setPage(pageFromHash())
+    const onPop = () => { setPage(pageFromHash()); setShopId(shopFromHash()) }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
@@ -119,6 +144,11 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
       if (e.key === 'Escape') { setBell(false); setMenu(false) }
       const tag = (e.target as HTMLElement).tagName
       if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') { e.preventDefault(); searchRef.current?.focus() }
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); setNavOpen((v) => !v); return }
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key.toLowerCase() === 'n') { e.preventDefault(); keyRef.current.newOrder() }
+      if (e.key.toLowerCase() === 'm') { e.preventDefault(); keyRef.current.messages() }
     }
     const click = (e: MouseEvent) => {
       const el = e.target as HTMLElement
@@ -129,6 +159,15 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
     window.addEventListener('mousedown', click)
     return () => { window.removeEventListener('keydown', key); window.removeEventListener('mousedown', click) }
   }, [])
+
+  const openShop = (id: ShopId) => go('shop', id)
+  const markPaid = (id: ShopId) => {
+    const d = SHOPS[id].due
+    setPaid((x) => new Set(x).add(id))
+    if (d) setGot((g) => [{ shop: id, amt: d.amt, how: 'UPI · marked by you', when: 'Just now' }, ...g])
+  }
+  const message = (id: ShopId) => { setUnreadChats((x) => { const n = new Set(x); n.delete(id); return n }); go('messages') }
+  const dueLeft = (['RG', 'FH', 'SP'] as ShopId[]).filter((id) => !paid.has(id)).reduce((a, id) => a + (SHOPS[id].due?.amt ?? 0), 0)
 
   const advance = (id: string) => {
     const o = orders.find((x) => x.id === id)!
@@ -170,7 +209,7 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
   const recent = [...orders].sort((a, b) => b.id.localeCompare(a.id)).slice(0, 4)
   const rows = recent.filter((o) => `${o.id} ${SHOPS[o.shop].name} ${o.item} ${statusOf(o.stage)}`.toLowerCase().includes(q.trim().toLowerCase()))
   const cnt = (f: (s: number) => boolean) => open.filter((o) => f(o.stage)).length
-  const navPage = page === 'new' ? 'orders' : page === 'templates' ? 'messages' : page
+  const navPage = page === 'new' ? 'orders' : page === 'templates' ? 'messages' : page === 'shop' ? 'shops' : page
 
   const HEAD: Record<Page, { h: ReactNode; p: ReactNode; ph: string }> = {
     home: { h: `${greet()}, ${first}`, p: <>Today: <b>2 orders</b> to dispatch · <b className="o">₹45,700</b> to receive</>, ph: 'Search shops, orders…' },
@@ -178,6 +217,15 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
     new: { h: 'New order', p: <span className="crumb"><button onClick={() => go('orders')}>Orders</button> › New order</span>, ph: 'Search orders, shops…' },
     messages: { h: 'Messages', p: `${unreadChats.size} unread · all shop chats in one place`, ph: 'Search chats, shops…' },
     templates: { h: 'Message templates', p: 'Ready messages for shops · tap once to send', ph: 'Search templates…' },
+    shops: { h: 'Shops', p: '7 shops · 3 need follow up', ph: 'Search shops, places…' },
+    shop: { h: SHOPS[shopId].name, p: <span className="crumb"><button onClick={() => go('shops')}>Shops</button> › {SHOPS[shopId].name}</span>, ph: 'Search shops, places…' },
+    payments: { h: 'Payments', p: <>{dueLeft ? <><b className="o">{inr(dueLeft)}</b> to receive · {(['RG', 'FH', 'SP'] as ShopId[]).filter((id) => !paid.has(id)).length} shops</> : 'All payments collected'}</>, ph: 'Search shops, bills…' },
+    catalogue: { h: 'Catalogue', p: '6 designs · share with shops on WhatsApp', ph: 'Search designs…' },
+    stock: { h: 'Stock', p: 'Pieces ready in the godown · by size', ph: 'Search designs…' },
+    sales: { h: 'My sales', p: <>December · <b>82%</b> of monthly target</>, ph: 'Search shops, designs…' },
+    settings: { h: 'Settings', p: 'Your profile, alerts and billing', ph: 'Search settings…' },
+    help: { h: 'Help', p: 'Answers, guides and support', ph: 'Search help…' },
+    ai: { h: 'AI Design', p: 'Ideas from shop chats and sales · made for you', ph: 'Search ideas…' },
   }
   const head = HEAD[page]
 
@@ -198,7 +246,7 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
             const here = n.id === navPage
             return (
               <button key={n.id} className={`db-item${here ? ' on' : ''}${n.isNew ? ' ai' : ''}`} title={navOpen ? undefined : n.label}
-                aria-current={here ? 'page' : undefined} onClick={() => (n.id === 'home' || n.id === 'orders' || n.id === 'messages' ? go(n.id as Page) : later(n.label))}>
+                aria-current={here ? 'page' : undefined} onClick={() => go(n.id as Page)}>
                 <n.icon size={19} />
                 <span className="lbl">{n.label}</span>
                 {!!badge && <span className="cnt">{badge}</span>}
@@ -208,8 +256,8 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
           })}
         </nav>
         <div className="db-navfoot">
-          <button className="db-item" title={navOpen ? undefined : 'Settings'} onClick={() => later('Settings')}><Gear size={19} /><span className="lbl">Settings</span></button>
-          <button className="db-item" title={navOpen ? undefined : 'Help'} onClick={() => later('Help')}><Help size={19} /><span className="lbl">Help</span></button>
+          <button className="db-item" title={navOpen ? undefined : 'Settings'} onClick={() => go('settings')}><Gear size={19} /><span className="lbl">Settings</span></button>
+          <button className="db-item" title={navOpen ? undefined : 'Help'} onClick={() => go('help')}><Help size={19} /><span className="lbl">Help</span></button>
         </div>
       </aside>
 
@@ -256,7 +304,7 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
             </button>
             {menu && (
               <div className="db-menu" role="menu">
-                <button role="menuitem" onClick={() => { setMenu(false); later('Settings') }}><Gear size={16} /> Settings</button>
+                <button role="menuitem" onClick={() => { setMenu(false); go('settings') }}><Gear size={16} /> Settings</button>
                 <button role="menuitem" onClick={onRestart}><Expand size={16} /> Start onboarding again</button>
               </div>
             )}
@@ -278,6 +326,15 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
               markRead={(id) => setUnreadChats((s) => { const n = new Set(s); n.delete(id); return n })} newOrder={newOrder} say={say} />
           </>
         )}
+        {page === 'shops' && <Shops key={shopsStart} orders={orders} q={q} open={openShop} say={say} later={later} paid={paid} start={shopsStart} />}
+        {page === 'shop' && <ShopDetail key={shopId} id={shopId} orders={orders} say={say} newOrder={(s) => newOrder(s)} message={message} paid={paid} markPaid={markPaid} />}
+        {page === 'payments' && <Payments q={q} paid={paid} got={got} markPaid={markPaid} say={say} open={openShop} />}
+        {page === 'catalogue' && <Catalogue stock={stock} q={q} say={say} later={later} newOrder={newOrder} />}
+        {page === 'stock' && <Stock stock={stock} setStock={setStock} q={q} say={say} />}
+        {page === 'sales' && <Sales orders={orders} open={open.length} toGet={dueLeft} got={221900 + got.filter((g) => g.when === 'Just now').reduce((a, g) => a + g.amt, 0)} say={say} follow={() => { go('shops'); setShopsStart('follow') }} />}
+        {page === 'settings' && <Settings name={name} phone={phone} nextBill={`KP-${Math.max(...orders.map((o) => Number(o.id.slice(3)))) + 1}`} say={say} onLogout={onRestart} templates={() => go('templates')} />}
+        {page === 'help' && <HelpPage q={q} go={(g) => go(g as Page)} say={say} />}
+        {page === 'ai' && <AiDesign q={q} say={say} newOrder={newOrder} />}
         {page === 'home' && <>
 
         <div className="db-range">
@@ -319,7 +376,7 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
             <button className="db-dark" onClick={() => say('Tracking links for Style Point, Royal Gents and Trend Mens are ready to send on WhatsApp.')}><Send size={16} /> Share tracking on WhatsApp</button>
           </div>
           <div className="dcard designs">
-            <div className="ch"><div><h2>Top designs</h2><p>This month · pcs sold &amp; stock</p></div><button className="lnk" onClick={() => later('Catalogue')}>Catalogue <Right size={14} /></button></div>
+            <div className="ch"><div><h2>Top designs</h2><p>This month · pcs sold &amp; stock</p></div><button className="lnk" onClick={() => go('catalogue')}>Catalogue <Right size={14} /></button></div>
             <ul>
               {TOP.map((d) => (
                 <li key={d.name}>
@@ -356,7 +413,7 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
             </table>
           </div>
           <div className="dcard dues">
-            <div className="ch"><div><h2>Payments due</h2><p>₹64,100 from 3 shops · credit</p></div><button className="more" aria-label="More options" onClick={() => later('Payments')}><Dots size={18} /></button></div>
+            <div className="ch"><div><h2>Payments due</h2><p>₹64,100 from 3 shops · credit</p></div><button className="more" aria-label="More options" onClick={() => go('payments')}><Dots size={18} /></button></div>
             <ul>
               {DUES.map((d) => (
                 <li key={d.shop}>

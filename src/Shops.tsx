@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Bell, Chat, Clock, Heart, Link, Phone, Plus, Right, Send, Tick, Truck, Wallet, Shirt, Store, Brush } from './icons'
-import { DESIGNS, ORDERS, SHOPS, SHOP_IDS, inr, monthOf, sizeRange, statusOf, type Order, type ShopId } from './data'
+import { DESIGNS, MONTH_SALES, ORDERS, SHOPS, SHOP_IDS, inr, monthOf, sizeRange, statusOf, type Order, type ShopId } from './data'
 
 /* Figma "✅ FINAL pages": 09 Shops, 10 Shop detail. */
 
@@ -27,9 +27,11 @@ export default function Shops({ orders, q, open, say, later, paid, start = 'all'
   const due = (id: ShopId) => (paid.has(id) ? undefined : SHOPS[id].due)
   const follow = SHOP_IDS.filter((id) => SHOPS[id].idle)
   const credit = SHOP_IDS.filter((id) => due(id))
-  const month = (id: ShopId) => orders.filter((o) => o.shop === id && monthOf(o)).reduce((a, o) => a + o.amt, 0)
+  const month = (id: ShopId) => (MONTH_SALES[id] ?? 0) + orders.filter((o) => o.shop === id && o.placed === 'Just now').reduce((a, o) => a + o.amt, 0)
+  const rank = (id: ShopId) => (SHOPS[id].last === 'today' ? 0 : SHOPS[id].idle ?? 1)
   const needle = q.trim().toLowerCase()
   const ids = (tab === 'follow' ? follow : tab === 'credit' ? credit : SHOP_IDS).filter((id) => !needle || `${SHOPS[id].name} ${SHOPS[id].place}`.toLowerCase().includes(needle))
+    .sort((a, b) => rank(a) - rank(b))
   const owed = credit.reduce((a, id) => a + (due(id)?.amt ?? 0), 0)
   const limit = credit.reduce((a, id) => a + SHOPS[id].limit, 0)
 
@@ -123,10 +125,10 @@ export function ShopDetail({ id, orders, say, newOrder, message, paid, markPaid 
       </section>
 
       <section className="db-kpis k4">
-        <div className="kpi"><span className="kh">This month</span><b>{inr(month.reduce((a, o) => a + o.amt, 0))}</b><em>{month.length ? `${month.length} order${month.length > 1 ? 's' : ''} · ${month.map((o) => o.id).join(', ')}` : 'No orders yet this month'}</em></div>
+        <div className="kpi"><span className="kh">This month</span><b>{inr((MONTH_SALES[id] ?? 0) + mine.filter((o) => o.placed === 'Just now').reduce((a, o) => a + o.amt, 0))}</b><em>{month.length ? `${month.length} order${month.length > 1 ? 's' : ''} · ${month.map((o) => o.id).join(', ')}` : 'No orders yet this month'}</em></div>
         <div className="kpi"><span className="kh">Due</span><b className={d && d.tone !== 'n' ? 'r' : ''}>{inr(d?.amt ?? 0)}</b><em className={d && d.tone !== 'n' ? 'r' : ''}>{d ? `${d.text[0].toUpperCase()}${d.text.slice(1)}${dueOrder ? ` · ${dueOrder.id}` : ''}` : 'Nothing to collect'}</em></div>
         <div className="kpi"><span className="kh">Credit used</span><b>{d ? `${inr(d.amt / 1000).replace('₹', '₹')}k` : '₹0'} of {inr(s.limit / 1000)}k</b><span className="cbar"><i style={{ width: `${usedPct}%` }} /></span><em>{usedPct}% used · {inr(s.limit - (d?.amt ?? 0))} left</em></div>
-        <div className="kpi"><span className="kh">All orders</span><b>{all}</b><em>Since {s.since}{s.idle ? ` · last on ${s.last}` : ''}</em></div>
+        <div className="kpi"><span className="kh">All orders</span><b>{all || '–'}</b><em>Since {s.since}{s.idle ? ` · last on ${s.last}` : ''}</em></div>
       </section>
 
       <div className="pg-split">

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Download, Right } from './icons'
 import SalesChart from './Chart'
-import { DESIGNS, SHOPS, STOCK, inr, monthOf, type DesignId, type Order, type ShopId } from './data'
+import { DESIGNS, MONTH_SALES, SHOPS, STOCK, inr, type DesignId, type Order, type ShopId } from './data'
 
 /* Figma "✅ FINAL pages": 16 My sales. Numbers are sample data. */
 
@@ -20,7 +20,7 @@ export default function Sales({ orders, open, toGet, got, say, follow }: Props) 
   const k = K[range]
   const pct = Math.round((k.sales / k.target) * 100)
   const gap = 350000 - 286000
-  const shopSales = (['FH', 'TM', 'RG', 'SP'] as ShopId[]).map((id) => ({ id, amt: orders.filter((o) => o.shop === id && monthOf(o)).reduce((a, o) => a + o.amt, 0) })).sort((a, b) => b.amt - a.amt)
+  const shopSales = (['FH', 'TM', 'RG', 'SP'] as ShopId[]).map((id) => ({ id, amt: (MONTH_SALES[id] ?? 0) + orders.filter((o) => o.shop === id && o.placed === 'Just now').reduce((a, o) => a + o.amt, 0) })).sort((a, b) => b.amt - a.amt)
   const topShop = Math.max(...shopSales.map((s) => s.amt), 1)
   const designs = (Object.keys(STOCK) as DesignId[]).sort((a, b) => STOCK[b].sold - STOCK[a].sold).slice(0, 4)
   const topD = STOCK[designs[0]].sold

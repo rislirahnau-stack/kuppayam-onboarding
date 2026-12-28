@@ -50,7 +50,7 @@ const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).join('').slice(0
 export default function App() {
   const [lang] = useState<Lang>('en')
   const t = useMemo(() => makeT(lang), [lang])
-  const [view, setView] = useState<'onboarding' | 'loading' | 'dashboard'>(() => (/^#\/(dashboard|orders|messages)/.test(location.hash) ? 'dashboard' : 'onboarding'))
+  const [view, setView] = useState<'onboarding' | 'loading' | 'dashboard'>(() => (/^#\/(dashboard|orders|messages|shops|payments|catalogue|stock|sales|settings|help|ai-design)/.test(location.hash) ? 'dashboard' : 'onboarding'))
   const [step, setStep] = useState<Step>(0)
   const [phone, setPhone] = useState('')
   const [name, setName] = useState('')
@@ -73,7 +73,7 @@ export default function App() {
   }, [step])
 
   useEffect(() => {
-    const onHash = () => setView(/^#\/(dashboard|orders|messages)/.test(location.hash) ? 'dashboard' : 'onboarding')
+    const onHash = () => setView(/^#\/(dashboard|orders|messages|shops|payments|catalogue|stock|sales|settings|help|ai-design)/.test(location.hash) ? 'dashboard' : 'onboarding')
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
