@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import wordmark from './assets/wordmark.svg'
 import Loading from './Loading'
 import Dashboard from './Dashboard'
-import SceneTown from './SceneTown'
 import { makeT, type Lang, type T } from './i18n'
 import { currentSession, googleSignIn, live, loadData, myStaff, saveStaff, sendLink, signOut, supabase, verifyCode } from './db'
 import {
@@ -462,26 +461,6 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
   ]
   const [chip, head, sub] = copy[step]
   const stageRef = useRef<HTMLDivElement>(null)
-  const panelRef = useRef<HTMLElement>(null)
-  // Depth: the pointer tilts the layers a little (far ones less, near ones more), eased.
-  useEffect(() => {
-    const el = panelRef.current
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let tx = 0, ty = 0, x = 0, y = 0, raf = 0
-    const tick = () => {
-      x += (tx - x) * 0.06; y += (ty - y) * 0.06
-      el.style.setProperty('--px', x.toFixed(4)); el.style.setProperty('--py', y.toFixed(4))
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(tick) : 0
-    }
-    const move = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect()
-      tx = ((e.clientX - r.left) / r.width - 0.5) * 2; ty = ((e.clientY - r.top) / r.height - 0.5) * 2
-      if (!raf) raf = requestAnimationFrame(tick)
-    }
-    const leave = () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(tick) }
-    el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave)
-    return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); cancelAnimationFrame(raf) }
-  }, [])
   const copyRef = useRef<HTMLDivElement>(null)
   const [fit, setFit] = useState({ scale: 1, y: 0, narrow: false })
   useLayoutEffect(() => {
@@ -508,14 +487,12 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
     return () => ro.disconnect()
   }, [step, sub])
   return (
-    <aside className="panel" aria-label="Illustration" ref={panelRef}>
-      <div className="sky" aria-hidden="true" />
+    <aside className="panel" aria-label="Illustration">
       <div className={`stage${fit.narrow ? ' narrow' : ''}`} ref={stageRef} style={{ transform: `translate(-50%, ${fit.y}px) scale(${fit.scale})` }} aria-hidden="true">
         {SCENES.map((s, i) => (
           <div key={s} className={`sc sc-${s}${i === step ? ' on' : ''}`}>
-            <div className="cam">
-            {s === 'unit' ? <SceneTown /> : <img src={`/scenes/${s}.webp`} alt="" className="base" />}
-            {s !== 'unit' && LAYERS[s].map(([name, x, y, w]) => {
+            <img src={`/scenes/${s}.webp`} alt="" className="base" />
+            {LAYERS[s].map(([name, x, y, w]) => {
               const tagIdx = s === 'shops' && name.startsWith('tag') ? Number(name[3]) - 1 : -1
               if (tagIdx >= 0 && !shopIds.includes(SHOP_ORDER[tagIdx])) return null
               return <img key={name} src={`/scenes/${s}/${name}.webp`} alt="" className={`ly ly-${name}`} style={{ left: x, top: y, width: w }} />
@@ -544,7 +521,6 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
                 </ul>
               </div>
             )}
-            </div>
           </div>
         ))}
         <div className="clouds">
@@ -553,8 +529,6 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
           <Cloud x={50} y={310} w={60} bump={27} dx={15} cls="c3" />
         </div>
       </div>
-      <div className="sun" aria-hidden="true" />
-      <div className="haze" aria-hidden="true" />
       <div className="panel-copy" key={step} ref={copyRef}>
         <span className="pchip">{chip}</span>
         <h2>{head}</h2>
