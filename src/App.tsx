@@ -4,14 +4,11 @@ import Loading from './Loading'
 import Dashboard from './Dashboard'
 import { makeT, type Lang, type T } from './i18n'
 import {
-  ArrowLeft, ArrowRight, Box, Check, ChevronDown, Clipboard, Hourglass, Lock,
-  Help, Message, Share, Shield, Wallet,
+  ArrowLeft, ArrowRight, Box, Check, ChevronDown, Lock, Help, Message,
 } from './components/Icons'
 
 const PROTOTYPE_URL =
   'https://www.figma.com/proto/YDFRp1LSJTrheLYYWuV7Xc/Kuppayam?page-id=997%3A18&node-id=1174-102&starting-point-node-id=1174%3A102&scaling=scale-down-width&content-scaling=fixed'
-
-const STAFF_ID = 'KP-0142'
 
 const DISTRICTS = [
   'Thiruvananthapuram', 'Kollam', 'Pathanamthitta', 'Alappuzha', 'Kottayam', 'Idukki', 'Ernakulam',
@@ -42,9 +39,10 @@ const LAYERS: Record<string, [string, number, number, number][]> = {
 // Shop tags in the shops scene, left to right.
 const SHOP_ORDER = ['fh', 'tm', 'rg', 'sp']
 
-type Step = 0 | 1 | 2 | 3 | 4 | 5
+type Step = 0 | 1 | 2
 
-const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+// Demo: the name a Google account would give. Real sign-in fills it from Supabase.
+const GOOGLE_NAME = 'Ahnas K'
 
 export default function App() {
   const [lang] = useState<Lang>('en')
@@ -77,7 +75,8 @@ export default function App() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  const openDashboard = () => { setView('loading'); window.scrollTo({ top: 0 }) }
+  const [joined, setJoined] = useState(false)
+  const openDashboard = () => { setJoined(true); setView('loading'); window.scrollTo({ top: 0 }) }
   const loaded = useCallback(() => { history.pushState(null, '', '#/dashboard'); setView('dashboard') }, [])
   const restart = () => { history.pushState(null, '', location.pathname); setStep(0); setView('onboarding'); window.scrollTo({ top: 0 }) }
 
@@ -89,11 +88,13 @@ export default function App() {
   const firstName = name.trim().split(/\s+/)[0] || name
   const pickedCount = shops.filter((s) => picked.has(s.id)).length
 
-  const stepLabel = step <= 3 ? t('Step {n} of 4', { n: step + 1 }) : step === 4 ? t('All steps done') : t('Done')
-  const activeBars = Math.min(step + 1, 4)
+  // Email: sign in → code → details (3 steps). Google skips the code (2 steps).
+  const total = viaGoogle ? 2 : 3
+  const pos = viaGoogle && step === 2 ? 2 : step + 1
+  const stepLabel = t('Step {n} of {total}', { n: pos, total })
 
   if (view === 'loading') return <Loading name={name || 'Ahnas K'} onDone={loaded} />
-  if (view === 'dashboard') return <Dashboard name={name || 'Ahnas K'} phone="98470 12345" prototypeUrl={PROTOTYPE_URL} onRestart={restart} />
+  if (view === 'dashboard') return <Dashboard name={name || 'Ahnas K'} welcome={joined ? `Welcome to Kuppayam, ${firstName || 'Ahnas'} 👋` : undefined} phone="98470 12345" prototypeUrl={PROTOTYPE_URL} onRestart={restart} />
 
   return (
     <div className="page" data-lang={lang}>
@@ -106,34 +107,22 @@ export default function App() {
           <div className="progress" aria-label={stepLabel}>
             <span>{stepLabel}</span>
             <div className="bars">
-              {[0, 1, 2, 3].map((i) => (
-                <i key={i} className={i < activeBars ? 'on' : ''} />
+              {Array.from({ length: total }, (_, i) => (
+                <i key={i} className={i < pos ? 'on' : ''} />
               ))}
             </div>
           </div>
         </header>
 
         <section className="body" key={step}>
-          {step === 0 && <StepSignIn t={t} email={email} setEmail={setEmail} onGoogle={() => { setViaGoogle(true); go(2) }} onNext={() => { setViaGoogle(false); go(1) }} />}
+          {step === 0 && <StepSignIn t={t} email={email} setEmail={setEmail} onGoogle={() => { setViaGoogle(true); if (!name.trim()) setName(GOOGLE_NAME); go(2) }} onNext={() => { setViaGoogle(false); go(1) }} />}
           {step === 1 && <StepCode t={t} email={signedInAs} onBack={() => go(0)} onNext={() => go(2)} />}
           {step === 2 && (
             <StepDetails
-              t={t} name={name} setName={setName} area={area} setArea={setArea}
-              onBack={() => go(viaGoogle ? 0 : 1)} onNext={() => go(3)}
+              t={t} name={name} setName={setName} area={area} setArea={setArea} viaGoogle={viaGoogle}
+              onBack={() => go(viaGoogle ? 0 : 1)} onNext={openDashboard}
             />
           )}
-          {step === 3 && (
-            <StepShops
-              t={t} area={area} shops={shops} picked={picked} setPicked={setPicked}
-              onBack={() => go(2)} onNext={() => go(4)}
-            />
-          )}
-          {step === 4 && (
-            <StepSent
-              t={t} name={name} email={signedInAs} area={area} shopCount={pickedCount} onNext={() => go(5)}
-            />
-          )}
-          {step === 5 && <StepApproved t={t} firstName={firstName} shopCount={pickedCount} onOpen={openDashboard} />}
         </section>
 
         <footer className="foot">
@@ -333,23 +322,24 @@ function StepCode({ t, email, onBack, onNext }: { t: T; email: string; onBack: (
 /* ---------- OB3 ---------- */
 
 function StepDetails(props: {
-  t: T; name: string; setName: (s: string) => void; area: string; setArea: (s: string) => void
+  t: T; name: string; setName: (s: string) => void; area: string; setArea: (s: string) => void; viaGoogle: boolean
   onBack: () => void; onNext: () => void
 }) {
-  const { t, name, setName, area, setArea, onBack, onNext } = props
+  const { t, name, setName, area, setArea, viaGoogle, onBack, onNext } = props
+  const fromGoogle = viaGoogle && name === GOOGLE_NAME
   const [touched, setTouched] = useState(false)
   const nameOk = name.trim().length > 1
   const areaOk = area !== ''
   const ok = nameOk && areaOk
   return (
     <>
-      <Eyebrow tone="green" icon={<Check size={14} />}>{t('Email verified')}</Eyebrow>
+      <Eyebrow tone="green" icon={<Check size={14} />}>{viaGoogle ? t('Signed in with Google') : t('Email verified')}</Eyebrow>
       <Headline light={t('Tell us')} bold={t('about you.')} />
       <p className="sub">{t('The office uses your name and district to match you with the right shops.')}</p>
       <div className="field">
         <label htmlFor="name">{t('Your name')}</label>
         <input id="name" className={`input ${touched && !nameOk ? 'err' : ''}`} value={name} placeholder={t('Type your full name')} autoComplete="name" onChange={(e) => setName(e.target.value)} />
-        {touched && !nameOk && <small className="err">{t('Please type your name.')}</small>}
+        {touched && !nameOk ? <small className="err">{t('Please type your name.')}</small> : fromGoogle && <small>{t('From your Google account. You can change it.')}</small>}
       </div>
       <div className="field">
         <label htmlFor="area">{t('Your district')}</label>
@@ -364,113 +354,8 @@ function StepDetails(props: {
           ? <small className="err">{t('Please pick your district.')}</small>
           : <small>{t('Pick the district you look after.')}</small>}
       </div>
-      <Cta onClick={() => (ok ? onNext() : setTouched(true))}>{t('Continue')}</Cta>
+      <Cta onClick={() => (ok ? onNext() : setTouched(true))}>{t('Open my dashboard')}</Cta>
       <BackLink t={t} onClick={onBack} />
-    </>
-  )
-}
-
-/* ---------- OB4 ---------- */
-
-function StepShops(props: {
-  t: T; area: string; shops: Shop[]; picked: Set<string>; setPicked: (s: Set<string>) => void
-  onBack: () => void; onNext: () => void
-}) {
-  const { t, area, shops, picked, setPicked, onBack, onNext } = props
-  const toggle = (id: string) => {
-    const next = new Set(picked)
-    if (next.has(id)) next.delete(id)
-    else next.add(id)
-    setPicked(next)
-  }
-  return (
-    <>
-      <Eyebrow tone="green" icon={<Check size={14} />}>{t('Matched to {area}', { area: t(area) })}</Eyebrow>
-      <Headline light={t('Shops you')} bold={t('look after.')} />
-      <p className="sub">{t("These shops are in your district. Untick any that aren't yours.")}</p>
-      {shops.length > 0 ? (
-        <div className="shoplist">
-          {shops.map((s) => (
-            <label key={s.id} className="shop">
-              <input type="checkbox" checked={picked.has(s.id)} onChange={() => toggle(s.id)} />
-              <span className="box"><Check size={13} strokeWidth={3} /></span>
-              <span className="avatar">{initials(s.name)}</span>
-              <span className="meta"><b>{s.name}</b><em>{s.town}</em></span>
-            </label>
-          ))}
-        </div>
-      ) : (
-        <div className="empty">{t('No shops matched in {area} yet. The office will add them after approval.', { area })}</div>
-      )}
-      {shops.length > 0 && (
-        <small className="count">{t('{n} of {t} shops selected', { n: shops.filter((s) => picked.has(s.id)).length, t: shops.length })}</small>
-      )}
-      <Cta onClick={onNext}>{t('Send to office')}</Cta>
-      {shops.length > 0 && (
-        <button className="textlink skip" onClick={() => { setPicked(new Set()); onNext() }}>{t('Skip for now, the office adds shops later')} →</button>
-      )}
-      <p className="note">{t('New shop? You can add it later from Shops.')}</p>
-      <BackLink t={t} onClick={onBack} />
-    </>
-  )
-}
-
-/* ---------- OB5 ---------- */
-
-function StepSent(props: { t: T; name: string; email: string; area: string; shopCount: number; onNext: () => void }) {
-  const { t, name, email, area, shopCount, onNext } = props
-  const [waiting, setWaiting] = useState(false)
-  useEffect(() => {
-    if (!waiting) return
-    const id = setTimeout(onNext, 1600)
-    return () => clearTimeout(id)
-  }, [waiting, onNext])
-  const rows: [string, string][] = [
-    [t('Name'), name],
-    [t('Email'), email],
-    [t('Area'), t('{d} district', { d: t(area) })],
-    [t('Shops'), shopCount === 0 ? t('Office adds later') : shopCount === 1 ? t('1 shop') : t('{n} shops', { n: shopCount })],
-  ]
-  return (
-    <>
-      <Eyebrow tone="amber" icon={<Hourglass size={14} />}>{t('Waiting for office OK')}</Eyebrow>
-      <Headline light={t('Sent to ')} bold={t('the office.')} />
-      <p className="sub">{t('The office will check your details and shops.')}</p>
-      <dl className="summary">
-        {rows.map(([k, v]) => (
-          <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
-        ))}
-      </dl>
-      <Cta onClick={() => setWaiting(true)} disabled={waiting}>{t('Okay, got it')}</Cta>
-      <p className="note">{waiting ? t('Demo: the office approves you in a moment…') : t('Office hours: Mon–Sat, 9:30 AM – 6:30 PM')}</p>
-    </>
-  )
-}
-
-/* ---------- OB6 ---------- */
-
-function StepApproved({ t, firstName, shopCount, onOpen }: { t: T; firstName: string; shopCount: number; onOpen: () => void }) {
-  const cards = [
-    { icon: <Clipboard size={18} />, title: t('Take orders in the app'), sub: t('No more notes from phone calls') },
-    { icon: <Share size={18} />, title: t('Share designs on WhatsApp'), sub: t('Shop link, new designs and bills') },
-    { icon: <Wallet size={18} />, title: t('See every payment'), sub: t('UPI is matched to the right order') },
-  ]
-  return (
-    <>
-      <Eyebrow tone="green" icon={<Shield size={14} />}>{t('Approved by the office')}</Eyebrow>
-      <Headline light={t("You're in,")} bold={`${firstName}.`} />
-      <p className="sub">{t("Your staff ID is {id}. Here's what you'll do in the app every day.", { id: STAFF_ID })}</p>
-      <div className="cards">
-        {cards.map((c) => (
-          <div key={c.title} className="card">
-            <span className="tile">{c.icon}</span>
-            <span className="meta"><b>{c.title}</b><em>{c.sub}</em></span>
-          </div>
-        ))}
-      </div>
-      <div className="perm"><Lock size={15} /> {shopCount === 0 ? t('You see orders, chats and payments once the office adds your shops.') : shopCount === 1 ? t('You see orders, chats and payments for your shop only.') : t('You see orders, chats and payments for your {n} shops only.', { n: shopCount })}</div>
-      <Cta onClick={onOpen}>{t('Open dashboard')}</Cta>
-      <button className="textlink first" onClick={onOpen}>{t('Or start with your first order')} →</button>
     </>
   )
 }

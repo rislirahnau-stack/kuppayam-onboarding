@@ -87,7 +87,7 @@ const pageFromHash = (): Page => {
 const shopFromHash = (): ShopId => { const id = SHOP_RE.exec(location.hash)?.[1]; return id && SHOPS[id] ? id : 'FH' }
 const DEFAULT_DRAFT: Draft = { shop: 'RG', lines: [{ d: 'navy', sets: 10 }, { d: 'kasavu', sets: 15 }] }
 
-export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { name: string; phone: string; prototypeUrl: string; onRestart: () => void }) {
+export default function Dashboard({ name, phone, prototypeUrl, onRestart, welcome }: { name: string; phone: string; prototypeUrl: string; onRestart: () => void; welcome?: string }) {
   const first = name.trim().split(/\s+/)[0] || 'Ahnas'
   const ini = name.trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'AK'
   const [page, setPage] = useState<Page>(pageFromHash)
@@ -117,6 +117,7 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
   const open = orders.filter((o) => o.stage < 5)
 
   const say = (text: string, link = false) => setToast({ text, link })
+  useEffect(() => { if (welcome) setToast({ text: welcome }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const later = (what: string) => say(`${what} is the next screen we build. You can see it in the Figma prototype now.`, true)
   const go = (p: Page, id?: ShopId) => {
     const url = p === 'shop' ? HASH.shop + (id ?? shopId) : HASH[p]
