@@ -3,6 +3,15 @@
 import { createClient, type Session } from '@supabase/supabase-js'
 import { DESIGNS, DESIGN_IDS, ORDERS, SHOPS, SHOP_IDS, STOCK, type Order, type Shop } from './data'
 import type { StockMap } from './Catalogue'
+import type { Got } from './Payments'
+
+// Payments saved online: shops whose due was marked paid, and money received (newest first).
+export const PAID_SHOPS = new Set<string>()
+export const RECEIVED: Got[] = []
+const when = (iso: string) => {
+  const d = new Date(iso), today = new Date()
+  return d.toDateString() === today.toDateString() ? 'Today' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+}
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -59,13 +68,14 @@ type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-expl
 // Loads shops, designs, stock and orders, and puts them into the shared data the screens use.
 export async function loadData() {
   if (!supabase) return null
-  const [sh, de, st, or] = await Promise.all([
+  const [sh, de, st, or, pa] = await Promise.all([
     supabase.from('shops').select('*'),
     supabase.from('designs').select('*'),
     supabase.from('stock').select('*'),
     supabase.from('orders').select('*'),
+    supabase.from('payments').select('*').order('paid_at', { ascending: false }),
   ])
-  const err = sh.error || de.error || st.error || or.error
+  const err = sh.error || de.error || st.error || or.error || pa.error
   if (err) return err.message
 
   const shops = (sh.data as Row[]).sort((a, b) => Number(b.is_new) - Number(a.is_new))
@@ -93,6 +103,12 @@ export async function loadData() {
     id: r.id, shop: r.shop_id, design: r.design_id, item: r.item ?? '', pcs: r.pcs, amt: r.amount, via: r.via ?? '', placed: r.placed ?? '',
     stage: r.stage, times: r.times, next: r.next, prog: r.prog ?? '', pay: r.pay ?? '', payTone: u(r.pay_tone), due: u(r.due), fromLink: r.from_link || undefined,
   })))
+  PAID_SHOPS.clear()
+  RECEIVED.splice(0, RECEIVED.length)
+  ;(pa.data as Row[]).forEach((r) => {
+    if (r.note === 'clears due') PAID_SHOPS.add(r.shop_id)
+    RECEIVED.push({ shop: r.shop_id, amt: r.amount, how: `${r.method ?? 'UPI'} · marked by you`, when: when(r.paid_at) })
+  })
   return null
 }
 
@@ -120,7 +136,7 @@ export async function dbSaveDesign(id: string, d: (typeof DESIGNS)[string], s: S
   })
   if (error) return error.message
   const rows = Object.entries(s.sizes).map(([size, qty]) => ({ design_id: id, size, qty }))
-  if (rows.length) { const r = await supabase.from('stock').insert(rows); if (r.error) return r.error.message }
+  if (rows.length) { const r = await supabase.from('stock').upsert(rows); if (r.error) return r.error.message }
   return null
 }
 
@@ -136,4 +152,22 @@ export async function dbUpdateOrder(o: Order) {
   const { id, ...rest } = orderRow(o)
   const { error } = await supabase.from('orders').update(rest).eq('id', id)
   return error?.message ?? null
+}
+
+// A shop's whole due was received (Payments → Mark paid).
+export async function dbMarkPaid(shop: string, amount: number) {
+  if (!supabase) return null
+  const me = (await supabase.auth.getUser()).data.user?.id
+  const { error } = await supabase.from('payments').insert({ shop_id: shop, amount, method: 'UPI', note: 'clears due', staff_id: me })
+  return error?.message ?? null
+}
+
+// Stock by size and pieces being made, for one design.
+export async function dbSaveStock(id: string, s: StockMap[string]) {
+  if (!supabase) return null
+  const rows = Object.entries(s.sizes).map(([size, qty]) => ({ design_id: id, size, qty }))
+  const a = rows.length ? await supabase.from('stock').upsert(rows) : { error: null }
+  if (a.error) return a.error.message
+  const b = await supabase.from('designs').update({ making: s.making ?? null }).eq('id', id)
+  return b.error?.message ?? null
 }

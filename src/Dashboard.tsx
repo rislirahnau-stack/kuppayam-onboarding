@@ -16,7 +16,7 @@ import AiDesign from './AiDesign'
 import AddShop, { type NewShop } from './AddShop'
 import AddDesign, { type NewDesign } from './AddDesign'
 import { pic, DESIGNS, DESIGN_IDS, ORDERS, SHOPS, SHOP_IDS, STOCK, inr, nowTime, sizeRange, statusOf, type Order, type ShopId } from './data'
-import { dbSaveDesign, dbSaveOrder, dbSaveShop, dbUpdateOrder } from './db'
+import { PAID_SHOPS, RECEIVED, dbMarkPaid, dbSaveDesign, dbSaveOrder, dbSaveShop, dbSaveStock, dbUpdateOrder } from './db'
 import './dashboard.css'
 import './pages.css'
 import './more.css'
@@ -107,9 +107,20 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart, welcom
   const [unreadChats, setUnreadChats] = useState<Set<ShopId>>(new Set(['FH', 'TM', 'RG']))
   const [shopId, setShopId] = useState<ShopId>(shopFromHash)
   const [shopsStart, setShopsStart] = useState<'all' | 'follow' | 'credit'>('all')
-  const [paid, setPaid] = useState<Set<ShopId>>(new Set())
-  const [got, setGot] = useState<Got[]>(RECEIVED_START)
+  const [paid, setPaid] = useState<Set<ShopId>>(() => new Set(PAID_SHOPS))
+  const [got, setGot] = useState<Got[]>(() => [...RECEIVED, ...RECEIVED_START])
   const [stock, setStock] = useState(STOCK)
+  // Save stock changes online: sizes edited, production started or moved on.
+  const lastStock = useRef(stock)
+  useEffect(() => {
+    const before = lastStock.current
+    lastStock.current = stock
+    if (before === stock) return
+    for (const id of Object.keys(stock)) {
+      if (!before[id] || before[id] === stock[id]) continue // new designs are saved with the design
+      if (JSON.stringify(before[id].sizes) !== JSON.stringify(stock[id].sizes) || JSON.stringify(before[id].making) !== JSON.stringify(stock[id].making)) dbSaveStock(id, stock[id]).then(saveFail)
+    }
+  }, [stock]) // eslint-disable-line react-hooks/exhaustive-deps
   const [catStart, setCatStart] = useState<string>('navy')
   const [, bump] = useState(0)
   const searchRef = useRef<HTMLInputElement>(null)
@@ -172,6 +183,7 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart, welcom
   const markPaid = (id: ShopId) => {
     const d = SHOPS[id].due
     setPaid((x) => new Set(x).add(id))
+    if (d) dbMarkPaid(id, d.amt).then(saveFail)
     if (d) setGot((g) => [{ shop: id, amt: d.amt, how: 'UPI · marked by you', when: 'Just now' }, ...g])
   }
   const saveFail = (e: string | null) => { if (e) setToast({ text: `Not saved online: ${e}` }) }
