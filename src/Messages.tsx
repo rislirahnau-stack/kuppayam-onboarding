@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Bell, Brush, Clip, Clock, Doc, Heart, Link, Pause, Phone, Play, Plus, Rupee, Search, Send, Shirt, Spark, Tick, Truck } from './icons'
-import { DESIGNS, SHOPS, inr, nowTime, type DesignId, type ShopId } from './data'
+import { pic, DESIGNS, SHOPS, inr, nowTime, type DesignId, type ShopId } from './data'
 import type { Line } from './NewOrder'
 
 /* Figma "✅ FINAL pages": 07 Messages, 08 Messages · Templates. */
@@ -163,7 +163,7 @@ function Chats({ q, setQ, unread, markRead, newOrder, say }: Props) {
             )
             if (m.k === 'design') { const d = DESIGNS[m.d]; return (
               <div key={key} className="bub out dcrd">
-                <img src={`/dash/${d.img}.webp`} alt="" width={56} height={56} />
+                <img src={pic(d.img, 'dash')} alt="" width={56} height={56} />
                 <div><b>{d.name.replace(' · Sky', '')}</b><em>{inr(d.price)}/pc · {d.sizes[0]}–{d.sizes[d.sizes.length - 1]} set</em><button onClick={() => say('Catalogue is the next screen we build.')}>View in catalogue →</button></div>
               </div>
             ) }
@@ -204,7 +204,7 @@ function Chats({ q, setQ, unread, markRead, newOrder, say }: Props) {
               {picker && (
                 <ul className="pdd up" aria-label="Pick a design">
                   {(Object.keys(DESIGNS) as DesignId[]).map((d) => (
-                    <li key={d}><button onClick={() => { push({ k: 'design', d, at: nowTime() }, DESIGNS[d].name); setPicker(false) }}><img src={`/dash/${DESIGNS[d].img}.webp`} alt="" width={30} height={30} /><span className="two"><b>{DESIGNS[d].name}</b><em>{inr(DESIGNS[d].price)}/pc</em></span></button></li>
+                    <li key={d}><button onClick={() => { push({ k: 'design', d, at: nowTime() }, DESIGNS[d].name); setPicker(false) }}><img src={pic(DESIGNS[d].img, 'dash')} alt="" width={30} height={30} /><span className="two"><b>{DESIGNS[d].name}</b><em>{inr(DESIGNS[d].price)}/pc</em></span></button></li>
                   ))}
                 </ul>
               )}

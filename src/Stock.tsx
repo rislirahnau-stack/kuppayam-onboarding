@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Alert, Brush, Close, Plus, Send, Tick } from './icons'
-import { DESIGNS, DESIGN_IDS, LOW, PROD_STAGES, type DesignId } from './data'
+import { pic, DESIGNS, DESIGN_IDS, LOW, PROD_STAGES, type DesignId } from './data'
 import { stockOf, type StockMap } from './Catalogue'
 
 /* Figma "✅ FINAL pages": 15 Stock. */
@@ -83,7 +83,7 @@ export default function Stock({ stock, setStock, q, say }: Props) {
                 const s = stock[id]; const st = stockOf(stock, id)
                 return (
                   <tr key={id} className={cur === id ? 'on' : ''} onClick={() => !edit && setPick(id)}>
-                    <td><img src={`/dash/${DESIGNS[id].img}.webp`} alt="" width={36} height={36} /><span className="two"><button className="rowbtn" onClick={(e) => { e.stopPropagation(); setPick(id) }}><b>{DESIGNS[id].name}</b></button><em>{s.code}</em></span></td>
+                    <td><img src={pic(DESIGNS[id].img, 'dash')} alt="" width={36} height={36} /><span className="two"><button className="rowbtn" onClick={(e) => { e.stopPropagation(); setPick(id) }}><b>{DESIGNS[id].name}</b></button><em>{s.code}</em></span></td>
                     {SIZES.map((z) => (
                       <td key={z} className="c">
                         {!(z in s.sizes) ? <span className="mut">–</span>
@@ -107,7 +107,7 @@ export default function Stock({ stock, setStock, q, say }: Props) {
           const lowest = [...st.low].sort((a, b) => a[1] - b[1])[0]
           return (
             <aside className="dcard sdet" aria-label={`${DESIGNS[cur].name} stock`}>
-              <div className="sdh"><img src={`/dash/${DESIGNS[cur].img}.webp`} alt="" width={44} height={44} /><span className="two"><b>{DESIGNS[cur].name}</b><em>{st.total} pcs ready · sells ~{s.perWeek} pcs/week</em></span><button className="x" aria-label="Close" onClick={() => setPick(null)}><Close size={16} /></button></div>
+              <div className="sdh"><img src={pic(DESIGNS[cur].img, 'dash')} alt="" width={44} height={44} /><span className="two"><b>{DESIGNS[cur].name}</b><em>{st.total} pcs ready · sells ~{s.perWeek} pcs/week</em></span><button className="x" aria-label="Close" onClick={() => setPick(null)}><Close size={16} /></button></div>
               {lowest && <div className="warn"><Alert size={15} /><span>{lowest[0]} may run out in about {daysLeft(stock, cur, lowest[0])} days.{m ? ` ${m.pcs} pcs are in production.` : ' Start production soon.'}</span></div>}
               <h3>Stock by size</h3>
               <ul className="sbars">

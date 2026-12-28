@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Download, Right } from './icons'
 import SalesChart from './Chart'
-import { DESIGNS, MONTH_SALES, SHOPS, STOCK, inr, type DesignId, type Order, type ShopId } from './data'
+import { pic, DESIGNS, MONTH_SALES, SHOPS, STOCK, inr, type DesignId, type Order, type ShopId } from './data'
 
 /* Figma "✅ FINAL pages": 16 My sales. Numbers are sample data. */
 
@@ -82,7 +82,7 @@ export default function Sales({ orders, open, toGet, got, say, follow }: Props) 
         </section>
         <section className="dcard tops">
           <div className="ch"><div><h2>Top designs</h2><p>This month · pcs sold</p></div></div>
-          <ul>{designs.map((d, i) => <li key={d}><img src={`/dash/${DESIGNS[d].img}.webp`} alt="" width={34} height={34} /><div><span className="rw"><b>{DESIGNS[d].name}</b><b>{STOCK[d].sold} pcs</b></span><span className={`hb${i === 0 ? ' o' : ''}`}><i style={{ width: `${(STOCK[d].sold / topD) * 100}%` }} /></span></div></li>)}</ul>
+          <ul>{designs.map((d, i) => <li key={d}><img src={pic(DESIGNS[d].img, 'dash')} alt="" width={34} height={34} /><div><span className="rw"><b>{DESIGNS[d].name}</b><b>{STOCK[d].sold} pcs</b></span><span className={`hb${i === 0 ? ' o' : ''}`}><i style={{ width: `${(STOCK[d].sold / topD) * 100}%` }} /></span></div></li>)}</ul>
         </section>
       </div>
     </div>

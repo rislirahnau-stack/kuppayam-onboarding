@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Close, Copy, Download, Link, Phone, Send, Tick, Bell } from './icons'
-import { DESIGNS, SHOPS, STAGES, inr, sizeRange, statusOf, type Order } from './data'
+import { pic, DESIGNS, SHOPS, STAGES, inr, sizeRange, statusOf, type Order } from './data'
 
 /* Figma "✅ FINAL pages": 04 Orders list, 06 Orders · Delivered. */
 
@@ -60,7 +60,7 @@ export default function Orders({ orders, q, tab, setTab, pick, setPick, advance,
                     <tr key={o.id} className={o.id === pick ? 'on' : ''} onClick={() => setPick(o.id)}>
                       <td><button className="rowbtn" onClick={(e) => { e.stopPropagation(); setPick(o.id) }} aria-label={`Open order ${o.id}`}><b>#{o.id}</b></button><em>{o.placed}</em></td>
                       <td><span className="ini">{o.shop}</span><span className="two"><b>{s.name}</b><em>{s.place}</em></span></td>
-                      <td><img src={`/dash/${DESIGNS[o.design].img}.webp`} alt="" width={32} height={32} /><span className="two"><b>{o.item}</b><em>{o.pcs} pcs · {sizeRange(o.design)}</em></span></td>
+                      <td><img src={pic(DESIGNS[o.design].img, 'dash')} alt="" width={32} height={32} /><span className="two"><b>{o.item}</b><em>{o.pcs} pcs · {sizeRange(o.design)}</em></span></td>
                       <td><b>{inr(o.amt)}</b></td>
                       <td>
                         <span className={`pr ${tone}`}>{o.prog}</span>
@@ -119,7 +119,7 @@ function Detail({ o, onClose, advance, say }: { o: Order; onClose: () => void; a
         <button aria-label={`Call ${s.name}`} onClick={() => say(`Calling ${s.name}…`)}><Phone size={16} /></button>
       </div>
       <div className="oditem">
-        <img src={`/dash/${d.img}.webp`} alt="" width={48} height={48} />
+        <img src={pic(d.img, 'dash')} alt="" width={48} height={48} />
         <div><b>{d.name}</b><em>{o.pcs} pcs · {Math.round(o.pcs / d.sizes.length)} sets ({sizeRange(o.design)})</em></div>
         <div className="r"><b>{inr(o.amt)}</b><em>{inr(d.price)}/pc</em></div>
       </div>

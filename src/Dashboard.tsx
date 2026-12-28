@@ -13,7 +13,9 @@ import Sales from './Sales'
 import Settings from './Settings'
 import HelpPage from './Help'
 import AiDesign from './AiDesign'
-import { DESIGNS, ORDERS, SHOPS, STOCK, inr, nowTime, sizeRange, statusOf, type Order, type ShopId } from './data'
+import AddShop, { type NewShop } from './AddShop'
+import AddDesign, { type NewDesign } from './AddDesign'
+import { pic, DESIGNS, DESIGN_IDS, ORDERS, SHOPS, SHOP_IDS, STOCK, inr, nowTime, sizeRange, statusOf, type Order, type ShopId } from './data'
 import './dashboard.css'
 import './pages.css'
 import './more.css'
@@ -66,21 +68,23 @@ const NOTES = [
 
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' }
 
-type Page = 'home' | 'orders' | 'new' | 'messages' | 'templates' | 'shops' | 'shop' | 'payments' | 'catalogue' | 'stock' | 'sales' | 'settings' | 'help' | 'ai'
-const HASH: Record<Page, string> = { home: '#/dashboard', orders: '#/orders', new: '#/orders/new', messages: '#/messages', templates: '#/messages/templates', shops: '#/shops', shop: '#/shops/', payments: '#/payments', catalogue: '#/catalogue', stock: '#/stock', sales: '#/sales', settings: '#/settings', help: '#/help', ai: '#/ai-design' }
-const SHOP_RE = /^#\/shops\/(FH|TM|RG|SP|GP|FC|SZ)$/
+type Page = 'home' | 'orders' | 'new' | 'messages' | 'templates' | 'shops' | 'shop' | 'payments' | 'catalogue' | 'stock' | 'sales' | 'settings' | 'help' | 'ai' | 'addshop' | 'adddesign'
+const HASH: Record<Page, string> = { home: '#/dashboard', orders: '#/orders', new: '#/orders/new', messages: '#/messages', templates: '#/messages/templates', shops: '#/shops', shop: '#/shops/', payments: '#/payments', catalogue: '#/catalogue', stock: '#/stock', sales: '#/sales', settings: '#/settings', help: '#/help', ai: '#/ai-design', addshop: '#/shops/new', adddesign: '#/catalogue/new' }
+const SHOP_RE = /^#\/shops\/([A-Z]{2}\d*)$/
 const pageFromHash = (): Page => {
   const h = location.hash
   if (h.startsWith('#/orders/new')) return 'new'
   if (h.startsWith('#/orders')) return 'orders'
   if (h.startsWith('#/messages/templates')) return 'templates'
   if (h.startsWith('#/messages')) return 'messages'
+  if (h.startsWith('#/shops/new')) return 'addshop'
+  if (h.startsWith('#/catalogue/new')) return 'adddesign'
   if (SHOP_RE.test(h)) return 'shop'
   for (const p of ['shops', 'payments', 'catalogue', 'stock', 'sales', 'settings', 'help'] as Page[]) if (h.startsWith(HASH[p])) return p
   if (h.startsWith('#/ai-design')) return 'ai'
   return 'home'
 }
-const shopFromHash = (): ShopId => (SHOP_RE.exec(location.hash)?.[1] as ShopId) ?? 'FH'
+const shopFromHash = (): ShopId => { const id = SHOP_RE.exec(location.hash)?.[1]; return id && SHOPS[id] ? id : 'FH' }
 const DEFAULT_DRAFT: Draft = { shop: 'RG', lines: [{ d: 'navy', sets: 10 }, { d: 'kasavu', sets: 15 }] }
 
 export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { name: string; phone: string; prototypeUrl: string; onRestart: () => void }) {
@@ -105,6 +109,8 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
   const [paid, setPaid] = useState<Set<ShopId>>(new Set())
   const [got, setGot] = useState<Got[]>(RECEIVED_START)
   const [stock, setStock] = useState(STOCK)
+  const [catStart, setCatStart] = useState<string>('navy')
+  const [, bump] = useState(0)
   const searchRef = useRef<HTMLInputElement>(null)
   const keyRef = useRef({ newOrder: () => {}, messages: () => {} })
   const unread = notes.filter((n) => n.unread).length
@@ -166,6 +172,21 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
     setPaid((x) => new Set(x).add(id))
     if (d) setGot((g) => [{ shop: id, amt: d.amt, how: 'UPI · marked by you', when: 'Just now' }, ...g])
   }
+  const saveShop = ({ id, shop, sendLink }: NewShop) => {
+    SHOPS[id] = shop
+    SHOP_IDS.unshift(id)
+    bump((n) => n + 1)
+    go('shop', id)
+    say(sendLink ? `${shop.name} saved. Welcome message with the shop link is ready to send on WhatsApp.` : `${shop.name} saved to your shops.`)
+  }
+  const saveDesign = ({ id, d, s, share }: NewDesign) => {
+    DESIGNS[id] = d
+    DESIGN_IDS.unshift(id)
+    setStock((x) => ({ ...x, [id]: s }))
+    setCatStart(id)
+    go('catalogue')
+    say(share ? `${d.name} added. The new-arrival message is ready to send to shops on WhatsApp.` : `${d.name} added to the catalogue.`)
+  }
   const message = (id: ShopId) => { setUnreadChats((x) => { const n = new Set(x); n.delete(id); return n }); go('messages') }
   const dueLeft = (['RG', 'FH', 'SP'] as ShopId[]).filter((id) => !paid.has(id)).reduce((a, id) => a + (SHOPS[id].due?.amt ?? 0), 0)
 
@@ -209,7 +230,7 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
   const recent = [...orders].sort((a, b) => b.id.localeCompare(a.id)).slice(0, 4)
   const rows = recent.filter((o) => `${o.id} ${SHOPS[o.shop].name} ${o.item} ${statusOf(o.stage)}`.toLowerCase().includes(q.trim().toLowerCase()))
   const cnt = (f: (s: number) => boolean) => open.filter((o) => f(o.stage)).length
-  const navPage = page === 'new' ? 'orders' : page === 'templates' ? 'messages' : page === 'shop' ? 'shops' : page
+  const navPage = page === 'new' ? 'orders' : page === 'templates' ? 'messages' : page === 'shop' || page === 'addshop' ? 'shops' : page === 'adddesign' ? 'catalogue' : page
 
   const HEAD: Record<Page, { h: ReactNode; p: ReactNode; ph: string }> = {
     home: { h: `${greet()}, ${first}`, p: <>Today: <b>2 orders</b> to dispatch · <b className="o">₹45,700</b> to receive</>, ph: 'Search shops, orders…' },
@@ -217,10 +238,12 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
     new: { h: 'New order', p: <span className="crumb"><button onClick={() => go('orders')}>Orders</button> › New order</span>, ph: 'Search orders, shops…' },
     messages: { h: 'Messages', p: `${unreadChats.size} unread · all shop chats in one place`, ph: 'Search chats, shops…' },
     templates: { h: 'Message templates', p: 'Ready messages for shops · tap once to send', ph: 'Search templates…' },
-    shops: { h: 'Shops', p: '7 shops · 3 need follow up', ph: 'Search shops, places…' },
+    shops: { h: 'Shops', p: `${SHOP_IDS.length} shops · ${SHOP_IDS.filter((id) => SHOPS[id].idle).length} need follow up`, ph: 'Search shops, places…' },
+    addshop: { h: 'Add shop', p: 'New shop for orders and credit', ph: 'Search shops, places…' },
+    adddesign: { h: 'Add design', p: 'New design for the shop link', ph: 'Search designs, codes…' },
     shop: { h: SHOPS[shopId].name, p: <span className="crumb"><button onClick={() => go('shops')}>Shops</button> › {SHOPS[shopId].name}</span>, ph: 'Search shops, places…' },
     payments: { h: 'Payments', p: <>{dueLeft ? <><b className="o">{inr(dueLeft)}</b> to receive · {(['RG', 'FH', 'SP'] as ShopId[]).filter((id) => !paid.has(id)).length} shops</> : 'All payments collected'}</>, ph: 'Search shops, bills…' },
-    catalogue: { h: 'Catalogue', p: '6 designs · share with shops on WhatsApp', ph: 'Search designs…' },
+    catalogue: { h: 'Catalogue', p: `${DESIGN_IDS.length} designs · share with shops on WhatsApp`, ph: 'Search designs…' },
     stock: { h: 'Stock', p: 'Pieces ready in the godown · by size', ph: 'Search designs…' },
     sales: { h: 'My sales', p: <>December · <b>82%</b> of monthly target</>, ph: 'Search shops, designs…' },
     settings: { h: 'Settings', p: 'Your profile, alerts and billing', ph: 'Search settings…' },
@@ -326,15 +349,17 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
               markRead={(id) => setUnreadChats((s) => { const n = new Set(s); n.delete(id); return n })} newOrder={newOrder} say={say} />
           </>
         )}
-        {page === 'shops' && <Shops key={shopsStart} orders={orders} q={q} open={openShop} say={say} later={later} paid={paid} start={shopsStart} />}
+        {page === 'shops' && <Shops key={shopsStart} orders={orders} q={q} open={openShop} say={say} addShop={() => go('addshop')} paid={paid} start={shopsStart} />}
         {page === 'shop' && <ShopDetail key={shopId} id={shopId} orders={orders} say={say} newOrder={(s) => newOrder(s)} message={message} paid={paid} markPaid={markPaid} />}
         {page === 'payments' && <Payments q={q} paid={paid} got={got} markPaid={markPaid} say={say} open={openShop} />}
-        {page === 'catalogue' && <Catalogue stock={stock} q={q} say={say} later={later} newOrder={newOrder} />}
+        {page === 'catalogue' && <Catalogue key={catStart} stock={stock} q={q} say={say} addDesign={() => go('adddesign')} newOrder={newOrder} start={catStart} />}
         {page === 'stock' && <Stock stock={stock} setStock={setStock} q={q} say={say} />}
         {page === 'sales' && <Sales orders={orders} open={open.length} toGet={dueLeft} got={221900 + got.filter((g) => g.when === 'Just now').reduce((a, g) => a + g.amt, 0)} say={say} follow={() => { go('shops'); setShopsStart('follow') }} />}
         {page === 'settings' && <Settings name={name} phone={phone} nextBill={`KP-${Math.max(...orders.map((o) => Number(o.id.slice(3)))) + 1}`} say={say} onLogout={onRestart} templates={() => go('templates')} />}
         {page === 'help' && <HelpPage q={q} go={(g) => go(g as Page)} say={say} />}
         {page === 'ai' && <AiDesign q={q} say={say} newOrder={newOrder} />}
+        {page === 'addshop' && <AddShop me={name.trim() || 'Ahnas K'} say={say} onCancel={() => go('shops')} onSave={saveShop} />}
+        {page === 'adddesign' && <AddDesign stock={stock} say={say} onCancel={() => go('catalogue')} onSave={saveDesign} openAi={() => go('ai')} />}
         {page === 'home' && <>
 
         <div className="db-range">
@@ -380,7 +405,7 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
             <ul>
               {TOP.map((d) => (
                 <li key={d.name}>
-                  <img src={`/dash/${d.img}.webp`} alt="" width={48} height={48} />
+                  <img src={pic(d.img, 'dash')} alt="" width={48} height={48} />
                   <div><b>{d.name}</b><em>{d.sub}</em></div>
                   <div className="rt">
                     <span className={d.low ? 'low' : ''}>{d.stock}</span>
@@ -402,7 +427,7 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart }: { na
                   <tr key={o.id} className="click" onClick={() => { setTab(o.stage === 5 ? 'delivered' : 'open'); setPick(o.id); go('orders') }}>
                     <td><b>#{o.id}</b><em>{o.placed}</em></td>
                     <td><span className="ini">{o.shop}</span>{SHOPS[o.shop].name}</td>
-                    <td><img src={`/dash/${DESIGNS[o.design].img}.webp`} alt="" width={32} height={32} />{o.item}</td>
+                    <td><img src={pic(DESIGNS[o.design].img, 'dash')} alt="" width={32} height={32} />{o.item}</td>
                     <td><b>{o.pcs} pcs</b> <span className="set">{sizeRange(o.design)} set</span></td>
                     <td><b>{inr(o.amt)}</b></td>
                     <td><span className={`st ${statusOf(o.stage).toLowerCase().replace(/ /g, '-')}`}>{statusOf(o.stage)}</span></td>

@@ -2,8 +2,9 @@
 
 export const inr = (n: number) => '₹' + n.toLocaleString('en-IN')
 
-export type ShopId = 'FH' | 'TM' | 'RG' | 'SP' | 'GP' | 'FC' | 'SZ'
-export type Shop = { name: string; place: string; via: string; last: string; since: string; limit: number; pays: string; usual: string; idle?: number; due?: { amt: number; text: string; tone: 'r' | 'a' | 'n'; used: string } }
+// Shop ids are short codes (eg. 'FH'). New shops get one when they are added.
+export type ShopId = string
+export type Shop = { name: string; owner?: string; mobile?: string; district?: string; isNew?: boolean; place: string; via: string; last: string; since: string; limit: number; pays: string; usual: string; idle?: number; due?: { amt: number; text: string; tone: 'r' | 'a' | 'n'; used: string } }
 export const SHOPS: Record<ShopId, Shop> = {
   RG: { name: 'Royal Gents', place: 'Mukkam', via: 'Bus parcel', last: '15 Dec', since: '2023', limit: 50000, pays: 'UPI', usual: 'formal shirts', due: { amt: 27300, text: '4 days overdue', tone: 'r', used: '₹27.3k of ₹50k' } },
   FH: { name: 'Fashion Hub', place: 'Kozhikode', via: 'Courier', last: '15 Dec', since: '2024', limit: 40000, pays: 'UPI', usual: 'polo tees', due: { amt: 18400, text: 'due today', tone: 'a', used: '₹18.4k of ₹40k' } },
@@ -15,9 +16,9 @@ export const SHOPS: Record<ShopId, Shop> = {
 }
 // December sales per shop (1–16 Dec). Adds up to the ₹2,86,000 on Home and My sales.
 export const MONTH_SALES: Partial<Record<ShopId, number>> = { TM: 149200, SP: 64800, FH: 38400, RG: 33600 }
-export const SHOP_IDS = Object.keys(SHOPS) as ShopId[]
+export const SHOP_IDS: ShopId[] = Object.keys(SHOPS)
 
-export type DesignId = 'navy' | 'kasavu' | 'olive' | 'printed' | 'formal' | 'denim'
+export type DesignId = string
 export const DESIGNS: Record<DesignId, { name: string; img: string; price: number; sizes: string[]; stock: string; low?: boolean }> = {
   navy: { name: 'Navy polo', img: 'navy', price: 320, sizes: ['S', 'M', 'L', 'XL', 'XXL'], stock: 'Stock ok · XL 24 left', low: true },
   kasavu: { name: 'Kasavu border tee', img: 'white', price: 260, sizes: ['S', 'M', 'L', 'XL'], stock: 'Stock ok' },
@@ -26,7 +27,9 @@ export const DESIGNS: Record<DesignId, { name: string; img: string; price: numbe
   formal: { name: 'Formal shirt · Sky', img: 'formal', price: 280, sizes: ['M', 'L', 'XL'], stock: 'Stock ok' },
   denim: { name: 'Denim shirt', img: 'denim', price: 480, sizes: ['M', 'L', 'XL', 'XXL'], stock: 'Made to order · 5 days', low: true },
 }
-export const DESIGN_IDS = Object.keys(DESIGNS) as DesignId[]
+export const DESIGN_IDS: DesignId[] = Object.keys(DESIGNS)
+// Photo path for a design: a saved file name, or an uploaded photo (blob/data URL).
+export const pic = (img: string, size: 'cat' | 'dash' = 'dash') => (/^(blob:|data:|https?:)/.test(img) ? img : `/${size}/${img}.webp`)
 export const sizeRange = (d: DesignId) => { const s = DESIGNS[d].sizes; return `${s[0]}–${s[s.length - 1]}` }
 
 // Production stages: 0 received, 1 cutting, 2 stitching, 3 packing, 4 sent, 5 delivered.

@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Close, Down, Plus, Send, Tick } from './icons'
-import { DESIGNS, DESIGN_IDS, LOW, SHOPS, STOCK, sizeRange, type DesignId, type ShopId } from './data'
+import { pic, DESIGNS, DESIGN_IDS, LOW, SHOPS, STOCK, sizeRange, type DesignId, type ShopId } from './data'
 import type { Line } from './NewOrder'
 
 /* Figma "✅ FINAL pages": 13 Catalogue. */
 
 const SIZES = ['S', 'M', 'L', 'XL', 'XXL']
-const SHIRTS: DesignId[] = ['formal', 'denim']
 const SORTS = ['Best selling', 'Price: low to high', 'Price: high to low', 'Newest'] as const
 type Sort = (typeof SORTS)[number]
 const ACTIVE: ShopId[] = ['FH', 'TM', 'RG', 'SP']
@@ -19,34 +18,35 @@ export const stockOf = (stock: StockMap, id: DesignId) => {
   return { total, low }
 }
 
-type Props = { stock: StockMap; q: string; say: (t: string) => void; later: (what: string) => void; newOrder: (s: ShopId, lines?: Line[]) => void }
+type Props = { stock: StockMap; q: string; say: (t: string) => void; addDesign: () => void; newOrder: (s: ShopId, lines?: Line[]) => void; start?: DesignId }
 
-export default function Catalogue({ stock, q, say, later, newOrder }: Props) {
+export default function Catalogue({ stock, q, say, addDesign, newOrder, start = 'navy' }: Props) {
   const [tab, setTab] = useState<'all' | 'tee' | 'shirt'>('all')
-  const [types, setTypes] = useState<Set<DesignId>>(new Set())
+  const [types, setTypes] = useState<Set<string>>(new Set())
   const [sizes, setSizes] = useState<Set<string>>(new Set())
   const [lo, setLo] = useState(200)
   const [hi, setHi] = useState(500)
   const [stk, setStk] = useState<Set<'in' | 'low'>>(new Set())
   const [sort, setSort] = useState<Sort>('Best selling')
   const [sortOpen, setSortOpen] = useState(false)
-  const [pick, setPick] = useState<DesignId | null>('navy')
+  const [pick, setPick] = useState<DesignId | null>(start)
   const [share, setShare] = useState(false)
   const [shared, setShared] = useState<Set<string>>(new Set())
 
   const needle = q.trim().toLowerCase()
   const toggle = <T,>(set: Set<T>, v: T, put: (s: Set<T>) => void) => { const n = new Set(set); if (n.has(v)) n.delete(v); else n.add(v); put(n) }
-  const inTab = (id: DesignId) => tab === 'all' || (tab === 'shirt') === SHIRTS.includes(id)
+  const shirts = DESIGN_IDS.filter((id) => /shirt/i.test(stock[id]?.type ?? '')).length
+  const inTab = (id: DesignId) => tab === 'all' || (tab === 'shirt') === /shirt/i.test(stock[id].type)
   let ids = DESIGN_IDS.filter((id) => {
     const d = DESIGNS[id]; const st = stockOf(stock, id)
     if (!inTab(id)) return false
-    if (types.size && !types.has(id)) return false
+    if (types.size && !types.has(stock[id].type)) return false
     if (sizes.size && ![...sizes].every((z) => d.sizes.includes(z))) return false
     if (d.price < lo || d.price > hi) return false
     if (stk.size && !((stk.has('low') && st.low.length) || (stk.has('in') && !st.low.length))) return false
     return !needle || `${d.name} ${stock[id].code} ${stock[id].type}`.toLowerCase().includes(needle)
   })
-  ids = [...ids].sort((a, b) => sort === 'Best selling' ? stock[b].sold - stock[a].sold : sort === 'Newest' ? Number(stock[b].tag === 'New') - Number(stock[a].tag === 'New') : sort === 'Price: low to high' ? DESIGNS[a].price - DESIGNS[b].price : DESIGNS[b].price - DESIGNS[a].price)
+  ids = [...ids].sort((a, b) => sort === 'Best selling' ? (stock[a].sold === 0 ? -1 : stock[b].sold === 0 ? 1 : stock[b].sold - stock[a].sold) : sort === 'Newest' ? Number(stock[b].tag === 'New') - Number(stock[a].tag === 'New') : sort === 'Price: low to high' ? DESIGNS[a].price - DESIGNS[b].price : DESIGNS[b].price - DESIGNS[a].price)
   const reset = () => { setTypes(new Set()); setSizes(new Set()); setLo(200); setHi(500); setStk(new Set()) }
   const filtered = types.size + sizes.size + stk.size > 0 || lo !== 200 || hi !== 500
   const cur = pick && ids.includes(pick) ? pick : null
@@ -59,7 +59,7 @@ export default function Catalogue({ stock, q, say, later, newOrder }: Props) {
     <div className="pz">
       <div className="pg-bar cat-bar">
         <div className="pg-tabs db-tabs" role="tablist" aria-label="Catalogue">
-          {([['all', 'All', DESIGN_IDS.length], ['tee', 'T-shirts', DESIGN_IDS.length - SHIRTS.length], ['shirt', 'Shirts', SHIRTS.length]] as const).map(([k, l, n]) => (
+          {([['all', 'All', DESIGN_IDS.length], ['tee', 'T-shirts', DESIGN_IDS.length - shirts], ['shirt', 'Shirts', shirts]] as const).map(([k, l, n]) => (
             <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}<span className="n">{n}</span></button>
           ))}
         </div>
@@ -72,7 +72,7 @@ export default function Catalogue({ stock, q, say, later, newOrder }: Props) {
               </ul>
             )}
           </div>
-          <button className="ghost" onClick={() => later('Add design')}><Plus size={16} /> Add design</button>
+          <button className="ghost" onClick={() => addDesign()}><Plus size={16} /> Add design</button>
           <button className="soft" disabled={shared.has('new:all')} onClick={() => { setShared((s) => new Set(s).add('new:all')); say('Printed tee and Denim shirt sent to all 4 shops on WhatsApp.') }}>{shared.has('new:all') ? <><Tick size={16} /> New designs sent</> : <><Send size={16} /> Share new designs to all shops</>}</button>
         </div>
       </div>
@@ -81,8 +81,8 @@ export default function Catalogue({ stock, q, say, later, newOrder }: Props) {
         <aside className="dcard filt" aria-label="Filter">
           <div className="fh"><h2>Filter</h2><button className="lnk2" disabled={!filtered} onClick={reset}>Reset</button></div>
           <fieldset><legend>Type</legend>
-            {DESIGN_IDS.filter(inTab).map((id) => (
-              <label key={id} className="cb"><input type="checkbox" checked={types.has(id)} onChange={() => toggle(types, id, setTypes)} /><i /><span>{stock[id].type}</span><em>1</em></label>
+            {[...new Set(DESIGN_IDS.filter(inTab).map((id) => stock[id].type))].map((t) => (
+              <label key={t} className="cb"><input type="checkbox" checked={types.has(t)} onChange={() => toggle(types, t, setTypes)} /><i /><span>{t}</span><em>{DESIGN_IDS.filter((id) => stock[id].type === t).length}</em></label>
             ))}
           </fieldset>
           <fieldset><legend>Size</legend>
@@ -107,7 +107,7 @@ export default function Catalogue({ stock, q, say, later, newOrder }: Props) {
             return (
               <article key={id} className={`dz${cur === id ? ' on' : ''}`}>
                 <button className="dzb" onClick={() => setPick(id)} aria-pressed={cur === id} aria-label={`${d.name}, ₹${d.price} per piece`}>
-                  <span className="ph"><img src={`/cat/${d.img}.webp`} alt="" loading="lazy" />{tag && <span className={`tg2${tag === 'New' ? ' nw' : ''}`}>{tag}</span>}</span>
+                  <span className="ph"><img src={pic(d.img, 'cat')} alt="" loading="lazy" />{tag && <span className={`tg2${tag === 'New' ? ' nw' : ''}`}>{tag}</span>}</span>
                   <span className="dzr"><b>{d.name}</b><span><b>₹{d.price}</b> /pc</span></span>
                   <span className="dzr sm"><span className="chip">{sizeRange(id)} set</span>{st.low.length ? <span className="o">{id === 'navy' ? `${st.total} pcs · ${st.low[0][0]} low` : `${st.low[0][1]} left in ${st.low[0][0]}`}</span> : <span className="mut">In stock</span>}</span>
                 </button>
@@ -123,7 +123,7 @@ export default function Catalogue({ stock, q, say, later, newOrder }: Props) {
           return (
             <aside className="dcard ddet" aria-label="Design details">
               <div className="pdh"><span className="mut">Design details</span><button className="x" aria-label="Close" onClick={() => setPick(null)}><Close size={16} /></button></div>
-              <img src={`/cat/${d.img}.webp`} alt={d.name} />
+              <img src={pic(d.img, 'cat')} alt={d.name} />
               <div className="dzr lg"><b>{d.name}</b><span><b>₹{d.price}</b> /pc</span></div>
               <p className="mut">{s.type} · {s.cloth} · Code {s.code}</p>
               <div className="chips3">{s.tag && <span className="o">{s.tag}</span>}<span>{s.sold} sold this month</span></div>

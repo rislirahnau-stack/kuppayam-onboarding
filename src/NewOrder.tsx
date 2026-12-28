@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Alert, Cal, Down, Minus, Plus, Send, Tick, Trash } from './icons'
-import { DESIGNS, DESIGN_IDS, SHOPS, SHOP_IDS, inr, type DesignId, type ShopId } from './data'
+import { pic, DESIGNS, DESIGN_IDS, SHOPS, SHOP_IDS, inr, type DesignId, type ShopId } from './data'
 
 /* Figma "✅ FINAL pages": 05 New order. */
 
@@ -80,7 +80,7 @@ export default function NewOrder({ draft, onConfirm, say }: { draft: Draft; onCo
               const d = DESIGNS[l.d]
               return (
                 <li key={l.d}>
-                  <img src={`/dash/${d.img}.webp`} alt="" width={56} height={56} />
+                  <img src={pic(d.img, 'dash')} alt="" width={56} height={56} />
                   <div className="nm">
                     <b>{d.name}</b>
                     <em>{inr(d.price)}/pc · {d.sizes.join(' · ')}</em>
@@ -112,7 +112,7 @@ export default function NewOrder({ draft, onConfirm, say }: { draft: Draft; onCo
               <ul className="pdd wide" role="listbox" aria-label="Catalogue">
                 {free.map((id) => (
                   <li key={id}><button onClick={() => { setLines((ls) => [...ls, { d: id, sets: 5 }]); setOpen(null) }}>
-                    <img src={`/dash/${DESIGNS[id].img}.webp`} alt="" width={36} height={36} />
+                    <img src={pic(DESIGNS[id].img, 'dash')} alt="" width={36} height={36} />
                     <span className="two"><b>{DESIGNS[id].name}</b><em>{inr(DESIGNS[id].price)}/pc · {DESIGNS[id].sizes.join(' · ')}</em></span>
                     <span className={DESIGNS[id].low ? 'o' : 'g'}>{DESIGNS[id].stock.replace('Stock ok · ', '')}</span>
                   </button></li>

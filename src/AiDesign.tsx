@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Alert, Heart, Plus, Right, Send, Spark, Tick } from './icons'
-import { type ShopId } from './data'
+import { pic, type ShopId } from './data'
 
 /* Figma "✅ FINAL pages": AI Design. Ideas use catalogue photos as samples. */
 
@@ -82,7 +82,7 @@ export default function AiDesign({ q, say, newOrder }: { q: string; say: (t: str
             <div className="ai-grid" role="radiogroup" aria-label="Ideas">
               {IDEAS.map((i) => (
                 <button key={i.k} role="radio" aria-checked={pick === i.k} className={`ai-card${pick === i.k ? ' on' : ''}`} onClick={() => { setPick(i.k); setAsked(false) }}>
-                  <span className="ph"><img src={`/cat/${i.img}.webp`} alt="" /><i>Idea {i.k}</i></span>
+                  <span className="ph"><img src={pic(i.img, 'cat')} alt="" /><i>Idea {i.k}</i></span>
                   <b>{i.name}</b>
                   <em>{pick === i.k ? 'Selected' : 'Tap to select'}</em>
                 </button>
@@ -112,7 +112,7 @@ export default function AiDesign({ q, say, newOrder }: { q: string; say: (t: str
         <div className="ch"><div><h2>Past ideas</h2><p>Ideas you made before and what happened to them</p></div><button className="lnk" onClick={() => say('All 12 past ideas are in the Figma prototype.')}>See all <Right size={14} /></button></div>
         <div className="ai-pl">
           {past.map((p) => (
-            <div key={p.name} className="ai-pi"><img src={`/dash/${p.img}.webp`} alt="" /><div><b>{p.name}</b><em className={p.g ? 'g' : ''}>{p.note}</em></div></div>
+            <div key={p.name} className="ai-pi"><img src={pic(p.img, 'dash')} alt="" /><div><b>{p.name}</b><em className={p.g ? 'g' : ''}>{p.note}</em></div></div>
           ))}
           {past.length === 0 && <p className="none">No past ideas match “{q}”.</p>}
         </div>

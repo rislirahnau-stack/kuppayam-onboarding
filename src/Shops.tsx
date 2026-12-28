@@ -21,14 +21,14 @@ const RECEIVED: Partial<Record<ShopId, { amt: number; when: string }[]>> = {
 }
 
 type Tab = 'all' | 'follow' | 'credit'
-export default function Shops({ orders, q, open, say, later, paid, start = 'all' }: { orders: Order[]; q: string; open: (id: ShopId) => void; say: (t: string) => void; later: (what: string) => void; paid: Set<ShopId>; start?: Tab }) {
+export default function Shops({ orders, q, open, say, addShop, paid, start = 'all' }: { orders: Order[]; q: string; open: (id: ShopId) => void; say: (t: string) => void; addShop: () => void; paid: Set<ShopId>; start?: Tab }) {
   const [tab, setTab] = useState<Tab>(start)
   const [sent, setSent] = useState<Set<ShopId>>(new Set())
   const due = (id: ShopId) => (paid.has(id) ? undefined : SHOPS[id].due)
   const follow = SHOP_IDS.filter((id) => SHOPS[id].idle)
   const credit = SHOP_IDS.filter((id) => due(id))
   const month = (id: ShopId) => (MONTH_SALES[id] ?? 0) + orders.filter((o) => o.shop === id && o.placed === 'Just now').reduce((a, o) => a + o.amt, 0)
-  const rank = (id: ShopId) => (SHOPS[id].last === 'today' ? 0 : SHOPS[id].idle ?? 1)
+  const rank = (id: ShopId) => (SHOPS[id].isNew ? -1 : SHOPS[id].last === 'today' ? 0 : SHOPS[id].idle ?? 1)
   const needle = q.trim().toLowerCase()
   const ids = (tab === 'follow' ? follow : tab === 'credit' ? credit : SHOP_IDS).filter((id) => !needle || `${SHOPS[id].name} ${SHOPS[id].place}`.toLowerCase().includes(needle))
     .sort((a, b) => rank(a) - rank(b))
@@ -48,7 +48,7 @@ export default function Shops({ orders, q, open, say, later, paid, start = 'all'
             <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}<span className="n">{n}</span></button>
           ))}
         </div>
-        <button className="soft" onClick={() => later('Add shop')}><Plus size={17} /> Add shop</button>
+        <button className="soft" onClick={() => addShop()}><Plus size={17} /> Add shop</button>
       </div>
       <div className="pg-split">
         <section className="dcard tbl">
@@ -109,7 +109,7 @@ export function ShopDetail({ id, orders, say, newOrder, message, paid, markPaid 
       <section className="dcard shd">
         <span className="ini big">{id}</span>
         <div className="shn">
-          <div className="t"><h2>{s.name}</h2><span className={`badge ${s.idle ? 'o' : 'g'}`}>{s.idle ? `No order · ${s.idle} days` : 'Active'}</span></div>
+          <div className="t"><h2>{s.name}</h2><span className={`badge ${s.idle ? 'o' : 'g'}`}>{s.idle ? `No order · ${s.idle} days` : s.isNew ? 'New shop' : 'Active'}</span></div>
           <div className="chips2">
             <span><Store size={14} /> {s.place}</span>
             <span><Shirt size={14} /> Usually {s.usual}</span>
