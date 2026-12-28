@@ -521,3 +521,15 @@
   .f3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fbanner { flex-wrap: wrap; }
 }
+
+/* ---------- Clean style (matches onboarding): soft beige fields, no border until focus ---------- */
+.fld input:not([type='checkbox']):not(.ro), .inp:not(.ro), .comp input, .nadd textarea, .rep textarea, .sizes input,
+.sin, .nonote, .tbody.edit, .ai-form textarea, .mfind {
+  background: #f6f0e7; border-color: transparent;
+}
+.fld input:not([type='checkbox']):focus, .inp:focus-within, .comp input:focus, .nadd textarea:focus, .rep textarea:focus,
+.sizes input:focus, .sin:focus, .nonote:focus, .tbody.edit:focus, .ai-form textarea:focus, .mfind:focus-within {
+  background: #fff; border-color: var(--orange); outline: none; box-shadow: 0 0 0 3px rgba(242, 98, 15, .12);
+}
+.fld.bad input, .fld.bad .inp { background: #fff8f6; border-color: #e0846e; }
+.fld input::placeholder, .inp input::placeholder, .comp input::placeholder, .nonote::placeholder, .mfind input::placeholder, textarea::placeholder { color: #a3927f; }
