@@ -44,7 +44,6 @@ const SHOP_ORDER = ['fh', 'tm', 'rg', 'sp']
 
 type Step = 0 | 1 | 2 | 3 | 4 | 5
 
-const fmtPhone = (d: string) => (d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d)
 const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
 
 export default function App() {
@@ -52,7 +51,8 @@ export default function App() {
   const t = useMemo(() => makeT(lang), [lang])
   const [view, setView] = useState<'onboarding' | 'loading' | 'dashboard'>(() => (/^#\/(dashboard|orders|messages|shops|payments|catalogue|stock|sales|settings|help|ai-design)/.test(location.hash) ? 'dashboard' : 'onboarding'))
   const [step, setStep] = useState<Step>(0)
-  const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
+  const [viaGoogle, setViaGoogle] = useState(false)
   const [name, setName] = useState('')
   const [area, setArea] = useState('')
   const shops = SHOPS_BY_DISTRICT[area] ?? []
@@ -85,7 +85,7 @@ export default function App() {
     setStep(s)
     window.scrollTo({ top: 0 })
   }
-  const phoneFull = `+91 ${fmtPhone(phone)}`
+  const signedInAs = viaGoogle ? 'ahnas.k@gmail.com' : email.trim().toLowerCase()
   const firstName = name.trim().split(/\s+/)[0] || name
   const pickedCount = shops.filter((s) => picked.has(s.id)).length
 
@@ -93,7 +93,7 @@ export default function App() {
   const activeBars = Math.min(step + 1, 4)
 
   if (view === 'loading') return <Loading name={name || 'Ahnas K'} onDone={loaded} />
-  if (view === 'dashboard') return <Dashboard name={name || 'Ahnas K'} phone={phone ? fmtPhone(phone) : '98470 12345'} prototypeUrl={PROTOTYPE_URL} onRestart={restart} />
+  if (view === 'dashboard') return <Dashboard name={name || 'Ahnas K'} phone="98470 12345" prototypeUrl={PROTOTYPE_URL} onRestart={restart} />
 
   return (
     <div className="page" data-lang={lang}>
@@ -115,12 +115,12 @@ export default function App() {
         </header>
 
         <section className="body" key={step}>
-          {step === 0 && <StepNumber t={t} phone={phone} setPhone={setPhone} onNext={() => go(1)} />}
-          {step === 1 && <StepCode t={t} phoneFull={phoneFull} onBack={() => go(0)} onNext={() => go(2)} />}
+          {step === 0 && <StepSignIn t={t} email={email} setEmail={setEmail} onGoogle={() => { setViaGoogle(true); go(2) }} onNext={() => { setViaGoogle(false); go(1) }} />}
+          {step === 1 && <StepCode t={t} email={signedInAs} onBack={() => go(0)} onNext={() => go(2)} />}
           {step === 2 && (
             <StepDetails
               t={t} name={name} setName={setName} area={area} setArea={setArea}
-              onBack={() => go(1)} onNext={() => go(3)}
+              onBack={() => go(viaGoogle ? 0 : 1)} onNext={() => go(3)}
             />
           )}
           {step === 3 && (
@@ -131,7 +131,7 @@ export default function App() {
           )}
           {step === 4 && (
             <StepSent
-              t={t} name={name} phoneFull={phoneFull} area={area} shopCount={pickedCount} onNext={() => go(5)}
+              t={t} name={name} email={signedInAs} area={area} shopCount={pickedCount} onNext={() => go(5)}
             />
           )}
           {step === 5 && <StepApproved t={t} firstName={firstName} shopCount={pickedCount} onOpen={openDashboard} />}
@@ -190,38 +190,47 @@ function BackLink({ t, onClick }: { t: T; onClick: () => void }) {
 
 /* ---------- OB1 ---------- */
 
-function StepNumber({ t, phone, setPhone, onNext }: { t: T; phone: string; setPhone: (s: string) => void; onNext: () => void }) {
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const GoogleG = () => (
+  <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">
+    <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z" />
+    <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+    <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+    <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z" />
+  </svg>
+)
+
+function StepSignIn({ t, email, setEmail, onGoogle, onNext }: { t: T; email: string; setEmail: (s: string) => void; onGoogle: () => void; onNext: () => void }) {
   const [touched, setTouched] = useState(false)
-  const ok = /^[6-9]\d{9}$/.test(phone)
+  const ok = EMAIL_RE.test(email.trim())
   const submit = () => (ok ? onNext() : setTouched(true))
   return (
     <>
       <Eyebrow icon={<Box size={14} />}>{t('Invited by Kuppayam office')}</Eyebrow>
       <Headline light={t('Welcome to the')} bold={t('Kuppayam team.')} />
-      <p className="sub">{t("Sign in with the mobile number the office invited. We'll send you a 6-digit code.")}</p>
+      <p className="sub">{t('Sign in with Google or the email the office invited.')}</p>
+      <button type="button" className="gbtn" onClick={onGoogle}><span className="gchip"><GoogleG /></span>{t('Continue with Google')}</button>
+      <div className="ordiv"><span className="ln" />{t('or use your email')}<span className="ln" /></div>
       <form className="field" onSubmit={(e) => { e.preventDefault(); submit() }}>
-        <label htmlFor="phone">{t('Mobile number')}</label>
-        <div className={`input phone ${touched && !ok ? 'err' : ''}`}>
-          <span className="cc">+91</span>
-          <input
-            id="phone" inputMode="numeric" autoComplete="tel-national" autoFocus
-            value={fmtPhone(phone)} placeholder={t('10-digit number')}
-            onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-          />
-        </div>
+        <label htmlFor="email">{t('Email')}</label>
+        <input
+          id="email" className={`input ${touched && !ok ? 'err' : ''}`} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
+          value={email} placeholder={t('Enter your email')} aria-invalid={touched && !ok}
+          onChange={(e) => setEmail(e.target.value.replace(/\s/g, ''))}
+        />
         <small className={touched && !ok ? 'err' : ''}>
-          {touched && !ok ? t('Enter a 10-digit mobile number.') : t('Just the 10 digits. +91 is added.')}
+          {touched && !ok ? t('Enter an email like name@gmail.com.') : t('We send a 6-digit code to this email.')}
         </small>
-        <Cta onClick={submit}>{t('Send code')}</Cta>
+        <button type="submit" className="cta soft">{t('Email me a code')} <ArrowRight size={18} /></button>
       </form>
-      <p className="note">{t('Already joined? The same number logs you in.')}</p>
+      <p className="note">{t('Already joined? Same Google account or email logs you in.')}</p>
     </>
   )
 }
 
 /* ---------- OB2 ---------- */
 
-function StepCode({ t, phoneFull, onBack, onNext }: { t: T; phoneFull: string; onBack: () => void; onNext: () => void }) {
+function StepCode({ t, email, onBack, onNext }: { t: T; email: string; onBack: () => void; onNext: () => void }) {
   const [code, setCode] = useState(['', '', '', '', '', ''])
   const [left, setLeft] = useState(24)
   const [resent, setResent] = useState(false)
@@ -255,9 +264,9 @@ function StepCode({ t, phoneFull, onBack, onNext }: { t: T; phoneFull: string; o
 
   return (
     <>
-      <Eyebrow icon={<Message size={14} />}>{t('Code sent by SMS')}</Eyebrow>
+      <Eyebrow icon={<Message size={14} />}>{t('Code sent by email')}</Eyebrow>
       <Headline light={t('Enter the')} bold={t('6-digit code.')} />
-      <p className="sub">{t("Type the code from the SMS to check it's really you.")}</p>
+      <p className="sub">{t("Type the code from the email we sent. Check spam if you don't see it.")}</p>
       <form className="field" onSubmit={(e) => { e.preventDefault(); if (full) onNext() }}>
         <label htmlFor="otp0">{t('6-digit code')}</label>
         <div className="otp">
@@ -278,14 +287,14 @@ function StepCode({ t, phoneFull, onBack, onNext }: { t: T; phoneFull: string; o
           ))}
         </div>
         <div className="sentto">
-          {t('Sent to')} {phoneFull} ·{' '}
-          <button type="button" className="textlink" onClick={onBack}>{t('Change number')}</button>
+          {t('Sent to')} {email} ·{' '}
+          <button type="button" className="textlink" onClick={onBack}>{t('Change email')}</button>
         </div>
         <div className="demo-hint">{t('Demo: type any 6 digits, like 482913.')}</div>
         <Cta onClick={() => full && onNext()} disabled={!full}>{t('Verify & continue')}</Cta>
       </form>
       <p className="note">
-        {t("Didn't get the SMS?")}{' '}
+        {t("Didn't get the email?")}{' '}
         {left > 0 ? (
           <>{t('Resend in')} 0:{String(left).padStart(2, '0')}</>
         ) : (
@@ -384,8 +393,8 @@ function StepShops(props: {
 
 /* ---------- OB5 ---------- */
 
-function StepSent(props: { t: T; name: string; phoneFull: string; area: string; shopCount: number; onNext: () => void }) {
-  const { t, name, phoneFull, area, shopCount, onNext } = props
+function StepSent(props: { t: T; name: string; email: string; area: string; shopCount: number; onNext: () => void }) {
+  const { t, name, email, area, shopCount, onNext } = props
   const [waiting, setWaiting] = useState(false)
   useEffect(() => {
     if (!waiting) return
@@ -394,7 +403,7 @@ function StepSent(props: { t: T; name: string; phoneFull: string; area: string; 
   }, [waiting, onNext])
   const rows: [string, string][] = [
     [t('Name'), name],
-    [t('Mobile'), phoneFull],
+    [t('Email'), email],
     [t('Area'), t('{d} district', { d: t(area) })],
     [t('Shops'), shopCount === 0 ? t('Office adds later') : shopCount === 1 ? t('1 shop') : t('{n} shops', { n: shopCount })],
   ]
@@ -451,14 +460,14 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
     : `${shopNames[0] ?? ''}.`
   const copy: [string, string, string][] = [
     [t("WHOLESALE · MEN'S WEAR"), t("Men's wear for Kerala shops."), t('Sent to shops by courier, bus parcel or lorry.')],
-    [t('KEEPS YOUR ACCOUNT SAFE'), t('Only your phone can sign in.'), t('No password to remember.')],
+    [t('KEEPS YOUR ACCOUNT SAFE'), t('Only your email can sign in.'), t('No password to remember. Each code works once.')],
     [t('WHY WE ASK'), t('One district, one shop list.'), t('Shops in other districts go to other staff.')],
     [
       t('YOUR SHOPS'),
       hasShops ? (shopCount === 1 ? t('One shop, all yours.') : t('{N} shops, all yours.', { N: ['Zero', 'One', 'Two', 'Three', 'Four', 'Five'][shopCount] ?? shopCount, n: shopCount })) : t('Your shops come later.'),
       hasShops ? t('Their orders come to you by phone or WhatsApp.') : t('The office adds them after approval.'),
     ],
-    [t('WHAT HAPPENS NEXT'), t('Next, the office checks.'), t("You'll get an SMS once you're in. No need to call.")],
+    [t('WHAT HAPPENS NEXT'), t('Next, the office checks.'), t("You'll get an email once you're in. No need to call.")],
     [
       t('DAY ONE'),
       shopNames.length > 1 ? t('Your shops are ready.') : shopNames.length ? t('Your shop is ready.') : t("You're all set, {name}.", { name: firstName }),
