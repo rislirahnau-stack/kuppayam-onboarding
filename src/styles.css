@@ -530,7 +530,12 @@ small.err, .field small.err { color: #b42318; }
 .flare.f1 { width: 150px; height: 150px; right: 120px; top: 230px; }
 .flare.f2 { width: 64px; height: 64px; right: 300px; top: 360px; animation-delay: .35s; }
 @keyframes flare { 0% { opacity: 0; scale: .7; } 25%, 45% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.2; } }
+/* Screens 2 and 3 (Figma "Motion · OB 2 / OB 3"): start close on the phone / the Kozhikode pin,
+   pull back once to the whole scene, then stay calm. */
+.sc-sms.on .cam { transform-origin: 70% 86%; animation: pullback 2.2s cubic-bezier(.65, 0, .25, 1) .25s both; --k: 1.35; --dy: 170px; }
+.sc-area.on .cam { transform-origin: 48% 52%; animation: pullback 2.2s cubic-bezier(.65, 0, .25, 1) .25s both; --k: 1.3; }
+@keyframes pullback { 0%, 15% { scale: var(--k); translate: 0 var(--dy, 0px); } 100% { scale: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .sc-unit.on .cam, .stage:has(.sc-unit.on) .clouds { animation: none; }
+  .sc-unit.on .cam, .sc-sms.on .cam, .sc-area.on .cam, .stage:has(.sc-unit.on) .clouds { animation: none; }
   .flare { display: none; }
 }
