@@ -18,6 +18,13 @@ export async function sendLink(email: string) {
   return error ? (/rate|seconds/i.test(error.message) ? 'Too many emails. Please wait a minute and try again.' : error.message) : null
 }
 
+// Google: leaves for Google and comes back to this page with ?code=, picked up on load.
+export async function googleSignIn() {
+  if (!supabase) return null
+  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } })
+  return error ? (/not enabled|provider/i.test(error.message) ? 'Google sign-in is not set up yet. Please use your email for now.' : error.message) : null
+}
+
 export async function verifyCode(email: string, token: string) {
   if (!supabase) return null
   const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' })

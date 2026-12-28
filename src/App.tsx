@@ -3,7 +3,7 @@ import wordmark from './assets/wordmark.svg'
 import Loading from './Loading'
 import Dashboard from './Dashboard'
 import { makeT, type Lang, type T } from './i18n'
-import { currentSession, live, loadData, myStaff, saveStaff, sendLink, signOut, supabase, verifyCode } from './db'
+import { currentSession, googleSignIn, live, loadData, myStaff, saveStaff, sendLink, signOut, supabase, verifyCode } from './db'
 import {
   ArrowLeft, ArrowRight, Box, Check, ChevronDown, Lock, Help, Message,
 } from './components/Icons'
@@ -60,6 +60,7 @@ export default function App() {
   stepRef.current = step
   const [email, setEmail] = useState('')
   const [viaGoogle, setViaGoogle] = useState(false)
+  const [googleName, setGoogleName] = useState(GOOGLE_NAME)
   const [name, setName] = useState('')
   const [area, setArea] = useState('')
   const shops = SHOPS_BY_DISTRICT[area] ?? []
@@ -90,7 +91,14 @@ export default function App() {
       setUserId(session.user.id)
       setEmail(session.user.email ?? '')
       const me = await myStaff(session.user.id)
-      if (!me) { setStep(2); setView('onboarding'); return }
+      if (!me) {
+        // New staff: Google gives the name, so only the district is left to fill.
+        const g = session.user.app_metadata?.provider === 'google'
+        const full = String(session.user.user_metadata?.full_name ?? session.user.user_metadata?.name ?? '')
+        setViaGoogle(g)
+        if (g && full) { setGoogleName(full); setName((n) => n.trim() || full) }
+        setStep(2); setView('onboarding'); return
+      }
       setName(me.full_name)
       setArea(me.district ?? '')
       const err = await loadData()
@@ -168,13 +176,13 @@ export default function App() {
         </header>
 
         <section className="body" key={step}>
-          {step === 0 && <StepSignIn t={t} email={email} setEmail={setEmail} busy={busy} err={authErr} onGoogle={() => { if (live) { setAuthErr(t('Google sign-in is coming soon. Please use your email for now.')); return } setViaGoogle(true); if (!name.trim()) setName(GOOGLE_NAME); go(2) }} onNext={emailLink} />}
+          {step === 0 && <StepSignIn t={t} email={email} setEmail={setEmail} busy={busy} err={authErr} onGoogle={async () => { if (live) { setAuthErr(''); const e = await googleSignIn(); if (e) setAuthErr(e); return } setViaGoogle(true); if (!name.trim()) setName(GOOGLE_NAME); go(2) }} onNext={emailLink} />}
           {step === 1 && <StepCode t={t} email={signedInAs} onBack={() => { setAuthErr(''); go(0) }} onNext={() => go(2)}
             verify={live ? async (c) => { const e = await verifyCode(signedInAs, c); if (!e) setTimeout(enterRef.current, 0); return e } : undefined}
             resend={live ? () => sendLink(signedInAs) : undefined} />}
           {step === 2 && (
             <StepDetails
-              t={t} name={name} setName={setName} area={area} setArea={setArea} viaGoogle={viaGoogle} busy={busy} err={authErr}
+              t={t} name={name} setName={setName} area={area} setArea={setArea} viaGoogle={viaGoogle} googleName={googleName} busy={busy} err={authErr}
               onBack={live ? undefined : () => go(viaGoogle ? 0 : 1)} onNext={openDashboard}
             />
           )}
@@ -389,11 +397,11 @@ function StepCode({ t, email, onBack, onNext, verify, resend }: { t: T; email: s
 /* ---------- OB3 ---------- */
 
 function StepDetails(props: {
-  t: T; name: string; setName: (s: string) => void; area: string; setArea: (s: string) => void; viaGoogle: boolean
+  t: T; name: string; setName: (s: string) => void; area: string; setArea: (s: string) => void; viaGoogle: boolean; googleName: string
   onBack?: () => void; onNext: () => void; busy?: boolean; err?: string
 }) {
-  const { t, name, setName, area, setArea, viaGoogle, onBack, onNext, busy, err } = props
-  const fromGoogle = viaGoogle && name === GOOGLE_NAME
+  const { t, name, setName, area, setArea, viaGoogle, googleName, onBack, onNext, busy, err } = props
+  const fromGoogle = viaGoogle && name === googleName
   const [touched, setTouched] = useState(false)
   const nameOk = name.trim().length > 1
   const areaOk = area !== ''
