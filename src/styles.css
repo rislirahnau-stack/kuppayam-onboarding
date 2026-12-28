@@ -544,3 +544,37 @@ small.err, .field small.err { color: #b42318; }
   .sc.on .cam, .sun { animation: none; }
   .sc, .sc.on { filter: none; }
 }
+
+/* ---------- Screen 1: flat town scene (SceneTown) ---------- */
+.town { position: absolute; inset: 0; overflow: visible; }
+.town .d-far { translate: calc(var(--px) * -8px) calc(var(--py) * -3px); }
+.town .d-mid { translate: calc(var(--px) * 4px) calc(var(--py) * 2px); }
+.town .d-near { translate: calc(var(--px) * 12px) calc(var(--py) * 5px); }
+.town .d-far, .town .d-mid, .town .d-near { transition: translate .1s linear; }
+.town .palm .fronds { animation: fronds 5s ease-in-out infinite alternate; transform-box: view-box; }
+@keyframes fronds { from { rotate: -2deg; } to { rotate: 2.5deg; } }
+.town .shirt { animation: shirt 3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes shirt { from { rotate: -4deg; } to { rotate: 4deg; } }
+/* Van drives in from the left, stops at the unit, then drives off to the right. */
+.sc.on .town .van { animation: tvan 14s cubic-bezier(.45, 0, .2, 1) infinite; }
+@keyframes tvan {
+  0% { translate: -180px 12px; }
+  30%, 55% { translate: 220px -14px; }
+  100% { translate: 900px -60px; }
+}
+/* Drone glides across the sky in a slow arc carrying a parcel. */
+.sc.on .town .drone { animation: tdrone 18s ease-in-out infinite; }
+@keyframes tdrone {
+  0% { translate: -60px 400px; }
+  50% { translate: 420px 330px; }
+  100% { translate: 880px 370px; }
+}
+.town .drone-bob { animation: bob 2.2s ease-in-out infinite alternate; }
+@keyframes bob { from { translate: 0 0; } to { translate: 0 -6px; } }
+.town .prop { animation: prop .12s linear infinite alternate; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes prop { from { scale: 1 1; } to { scale: .4 1; } }
+.sc-unit .ucard { left: 520px; top: 300px; }
+@media (prefers-reduced-motion: reduce) {
+  .town .van, .town .drone, .town .drone-bob, .town .fronds, .town .shirt, .town .prop { animation: none !important; }
+}
+.town .d-front { translate: calc(var(--px) * 26px) calc(var(--py) * 10px); transition: translate .1s linear; }

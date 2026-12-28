@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import wordmark from './assets/wordmark.svg'
 import Loading from './Loading'
 import Dashboard from './Dashboard'
+import SceneTown from './SceneTown'
 import { makeT, type Lang, type T } from './i18n'
 import { currentSession, googleSignIn, live, loadData, myStaff, saveStaff, sendLink, signOut, supabase, verifyCode } from './db'
 import {
@@ -513,8 +514,8 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
         {SCENES.map((s, i) => (
           <div key={s} className={`sc sc-${s}${i === step ? ' on' : ''}`}>
             <div className="cam">
-            <img src={`/scenes/${s}.webp`} alt="" className="base" />
-            {LAYERS[s].map(([name, x, y, w]) => {
+            {s === 'unit' ? <SceneTown /> : <img src={`/scenes/${s}.webp`} alt="" className="base" />}
+            {s !== 'unit' && LAYERS[s].map(([name, x, y, w]) => {
               const tagIdx = s === 'shops' && name.startsWith('tag') ? Number(name[3]) - 1 : -1
               if (tagIdx >= 0 && !shopIds.includes(SHOP_ORDER[tagIdx])) return null
               return <img key={name} src={`/scenes/${s}/${name}.webp`} alt="" className={`ly ly-${name}`} style={{ left: x, top: y, width: w }} />
