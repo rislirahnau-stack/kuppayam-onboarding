@@ -227,10 +227,10 @@ function Headline({ light, bold }: { light: string; bold: string }) {
   )
 }
 
-function Cta({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled?: boolean }) {
+function Cta({ children, onClick, disabled, busy }: { children: ReactNode; onClick: () => void; disabled?: boolean; busy?: boolean }) {
   return (
-    <button className="cta" onClick={onClick} disabled={disabled}>
-      {children} <ArrowRight size={18} />
+    <button className={`cta${busy ? ' busy' : ''}`} onClick={onClick} disabled={disabled || busy} aria-busy={busy}>
+      {busy && <i className="spin" aria-hidden="true" />}{children} {!busy && <ArrowRight size={18} />}
     </button>
   )
 }
@@ -298,7 +298,7 @@ function StepSignIn({ t, email, setEmail, onGoogle, onNext, busy, err }: { t: T;
         />
         {touched && !ok && <small className="err">{t('Enter an email like name@gmail.com.')}</small>}
         {err && <small className="err" role="alert">{err}</small>}
-        <button type="submit" className="cta" disabled={busy}>{busy ? t('Sending…') : t('Email me a code')} <ArrowRight size={18} /></button>
+        <button type="submit" className={`cta${busy ? ' busy' : ''}`} disabled={busy} aria-busy={busy}>{busy && <i className="spin" aria-hidden="true" />}{busy ? t('Sending…') : t('Email me a code')} {!busy && <ArrowRight size={18} />}</button>
       </form>
       <PrivacyNote t={t} />
     </>
@@ -379,7 +379,7 @@ function StepCode({ t, email, onBack, onNext, verify, resend }: { t: T; email: s
         </div>
         {err && <small className="err" role="alert">{err}</small>}
         {!verify && <div className="demo-hint">{t('Demo: type any 6 digits, like 482913.')}</div>}
-        <Cta onClick={submit} disabled={!full || busy}>{busy ? t('Checking…') : t('Verify & continue')}</Cta>
+        <Cta onClick={submit} disabled={!full} busy={busy}>{busy ? t('Checking…') : t('Verify & continue')}</Cta>
       </form>
       <p className="note">
         {t("Didn't get the email?")}{' '}
@@ -430,7 +430,7 @@ function StepDetails(props: {
           : <small>{t('Pick the district you look after.')}</small>}
       </div>
       {err && <small className="err" role="alert">{err}</small>}
-      <Cta disabled={busy} onClick={() => (ok ? onNext() : setTouched(true))}>{busy ? t('Saving…') : t('Open my dashboard')}</Cta>
+      <Cta busy={busy} onClick={() => (ok ? onNext() : setTouched(true))}>{busy ? t('Saving…') : t('Open my dashboard')}</Cta>
       {onBack && <BackLink t={t} onClick={onBack} />}
     </>
   )

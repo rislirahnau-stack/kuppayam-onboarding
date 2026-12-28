@@ -1,0 +1,73 @@
+/* ---------- Phone layout (up to 760px wide) ----------
+   One column everywhere, the side menu becomes a bar at the bottom, wide tables scroll sideways. */
+@media (max-width: 760px) {
+  /* Onboarding: the form only; the picture panel is for big screens. */
+  .page .panel { display: none; }
+  .page .left { padding: 24px 20px 32px; }
+  .headline { font-size: 28px; line-height: 34px; }
+
+  html, body { overflow-x: clip; }
+
+  /* Dashboard frame */
+  .db, .db.closed { display: block; }
+  .db-main { padding: 16px 14px 96px; min-width: 0; }
+  .db-main * { min-width: 0; }
+  .db-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 40; height: auto; width: auto;
+    display: flex; flex-direction: row; align-items: stretch; gap: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    overflow-x: auto; scrollbar-width: none; background: #fffaf4; border-top: 1px solid #eadfce; border-right: 0;
+    box-shadow: 0 -6px 20px rgba(60, 40, 20, .06);
+  }
+  .db-nav::-webkit-scrollbar { display: none; }
+  .db-nav nav, .db-nav .db-navfoot { display: contents; }
+  .db-nav .db-brand, .db-nav .db-sec { display: none; }
+  .db-nav .db-item {
+    flex: 0 0 auto; width: 72px; height: 56px; padding: 6px 2px; margin: 0; border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; position: relative;
+  }
+  .db-nav .db-item .lbl { display: block !important; font-size: 10.5px; line-height: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 68px; }
+  .db-nav .db-item .cnt, .db-nav .db-item .new { position: absolute; top: 2px; right: 10px; margin: 0; transform: scale(.85); }
+
+  .db-nav .db-item.on { height: 56px; }
+  .db-main .shd { flex-wrap: wrap; }
+  .db-main .shb { flex: 1 1 100%; flex-wrap: wrap; }
+  .db-main .shb > * { flex: 1 1 auto; }
+
+  /* Header: greeting and buttons on top, search below */
+  .db-top { flex-wrap: wrap; gap: 10px; }
+  .db-hi { flex: 1 1 100%; }
+  .db-hi h1 { font-size: 22px; line-height: 28px; }
+  .db-search { order: 3; flex: 1 1 100%; min-width: 0; }
+  .db-actions { margin-left: auto; }
+  .db-user .db-uname, .db-user > span:not(.db-av):not(.av) { display: none; }
+  .db-new { padding: 0 14px; }
+
+  /* Every page grid becomes one column */
+  .db-kpis, .db-kpis.k4, .db-row2, .db-row3, .pg-split, .ms, .tp, .kpis3, .cat, .cat.nodet, .sl2, .setg,
+  .ai-top, .fgrid, .fbody, .f3 { grid-template-columns: minmax(0, 1fr) !important; }
+  .starts, .ai-grid, .ai-pl, .phs, .tg3, .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .ai-shops, .ost { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cat > :first-child { order: 3; }
+  .ms { height: auto; }
+  .ms > :nth-child(3) { display: none; }
+  .nolines li { grid-template-columns: 48px minmax(0, 1fr) auto; }
+  .nolines li > :nth-child(n+4) { grid-column: 2 / -1; }
+  .team li { grid-template-columns: 32px minmax(0, 1fr) auto; }
+  .team li > :nth-child(n+4) { display: none; }
+
+  /* Toolbars: tabs scroll sideways on their own row, buttons go below */
+  .pg-bar { flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .pg-bar .pg-tabs { display: flex; flex: 1 1 100%; max-width: 100%; overflow-x: auto; scrollbar-width: none; margin: 18px 0 0; }
+  .pg-bar .pg-tabs::-webkit-scrollbar { display: none; }
+  .pg-tabs button { flex: none; white-space: nowrap; }
+  .pg-bar .bar-r, .pg-bar > button { flex-wrap: wrap; }
+  .pg-bar .bar-r { flex: 1 1 100%; }
+
+  /* Wide tables scroll sideways inside their card instead of stretching the page */
+  .db-main :has(> table) { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  .db-main table { min-width: 640px; }
+  .db-main td, .db-main th { min-width: auto; }
+  .db-main pre, .db-main .tabs, .db-main [role='tablist'] { overflow-x: auto; max-width: 100%; }
+  .db-main img, .db-main svg { max-width: 100%; }
+}

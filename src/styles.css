@@ -94,7 +94,7 @@ small.err, .field small.err { color: #b42318; }
 .phone input { flex: 1; border: 0; outline: none; background: none; height: 100%; font-weight: 500; font-size: 15px; letter-spacing: .02em; }
 
 .select { position: relative; }
-.input::placeholder { color: #a3927f; font-weight: 400; }
+.input::placeholder { color: #8f7d69; font-weight: 400; }
 .select select.unset { color: #b3a595; font-weight: 400; }
 .select select option { color: var(--ink); }
 .select select { appearance: none; cursor: pointer; padding: 0 44px 0 16px; line-height: 50px; }
@@ -507,3 +507,8 @@ small.err, .field small.err { color: #b42318; }
 .helppop { position: absolute; right: 0; bottom: 32px; width: 280px; margin: 0; padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px -12px rgba(35, 25, 18, .25); font-size: 12.5px; line-height: 18px; color: var(--ink2); }
 .help { color: var(--muted); font-weight: 400; }
 .help:hover { color: var(--ink2); }
+
+/* Busy buttons: a small spinner instead of the arrow, full colour so it doesn't look disabled. */
+.cta.busy, .cta.busy:disabled { background: var(--orange, #f2620f); box-shadow: none; cursor: progress; }
+.cta .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff; animation: spin .7s linear infinite; flex: none; }
+@keyframes spin { to { rotate: 360deg; } }

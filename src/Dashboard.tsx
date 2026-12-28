@@ -186,6 +186,8 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart, welcom
     if (d) dbMarkPaid(id, d.amt).then(saveFail)
     if (d) setGot((g) => [{ shop: id, amt: d.amt, how: 'UPI · marked by you', when: 'Just now' }, ...g])
   }
+  // Phone: the bottom menu scrolls sideways, so keep the current page's item in view.
+  useEffect(() => { document.querySelector('.db-nav .db-item.on')?.scrollIntoView({ inline: 'center', block: 'nearest' }) }, [page])
   const saveFail = (e: string | null) => { if (e) setToast({ text: `Not saved online: ${e}` }) }
   const saveShop = ({ id, shop, sendLink }: NewShop) => {
     SHOPS[id] = shop
