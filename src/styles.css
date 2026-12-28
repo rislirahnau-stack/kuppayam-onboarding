@@ -512,3 +512,25 @@ small.err, .field small.err { color: #b42318; }
 .cta.busy, .cta.busy:disabled { background: var(--orange, #f2620f); box-shadow: none; cursor: progress; }
 .cta .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff; animation: spin .7s linear infinite; flex: none; }
 @keyframes spin { to { rotate: 360deg; } }
+
+/* ---------- Screen 1 camera (Figma "Motion · OB 1" storyboard) ----------
+   12s loop, in step with the van: sky with a lens flare → camera tilts down to the unit
+   (clouds move less, so they feel far) → van parks, dispatch card → slow push-in → back up. */
+.cam { position: absolute; inset: 0; }
+.sc-unit.on .cam { animation: camtilt 12s cubic-bezier(.65, 0, .25, 1) .2s infinite both; transform-origin: 55% 60%; }
+@keyframes camtilt {
+  0%, 10% { transform: translateY(560px) scale(1); }
+  28% { transform: translateY(0) scale(1); }
+  88% { transform: translateY(0) scale(1.06); }
+  100% { transform: translateY(560px) scale(1); }
+}
+.stage:has(.sc-unit.on) .clouds { animation: cloudtilt 12s cubic-bezier(.65, 0, .25, 1) .2s infinite both; }
+@keyframes cloudtilt { 0%, 10% { translate: 0 260px; } 28%, 88% { translate: 0 0; } 100% { translate: 0 260px; } }
+.flare { position: absolute; border-radius: 50%; pointer-events: none; z-index: 1; background: radial-gradient(circle, rgba(255, 247, 230, .95), rgba(255, 230, 190, 0) 70%); animation: flare 12s ease-in-out .2s infinite both; }
+.flare.f1 { width: 150px; height: 150px; right: 120px; top: 230px; }
+.flare.f2 { width: 64px; height: 64px; right: 300px; top: 360px; animation-delay: .35s; }
+@keyframes flare { 0% { opacity: 0; scale: .7; } 6%, 14% { opacity: 1; scale: 1; } 26%, 100% { opacity: 0; scale: 1.2; } }
+@media (prefers-reduced-motion: reduce) {
+  .sc-unit.on .cam, .stage:has(.sc-unit.on) .clouds { animation: none; }
+  .flare { display: none; }
+}

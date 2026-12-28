@@ -491,6 +491,7 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
       <div className={`stage${fit.narrow ? ' narrow' : ''}`} ref={stageRef} style={{ transform: `translate(-50%, ${fit.y}px) scale(${fit.scale})` }} aria-hidden="true">
         {SCENES.map((s, i) => (
           <div key={s} className={`sc sc-${s}${i === step ? ' on' : ''}`}>
+            <div className="cam">
             <img src={`/scenes/${s}.webp`} alt="" className="base" />
             {LAYERS[s].map(([name, x, y, w]) => {
               const tagIdx = s === 'shops' && name.startsWith('tag') ? Number(name[3]) - 1 : -1
@@ -521,6 +522,7 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
                 </ul>
               </div>
             )}
+            </div>
           </div>
         ))}
         <div className="clouds">
@@ -529,6 +531,7 @@ function Panel({ t, step, firstName, shopCount, shopNames, shopIds, and }: { t: 
           <Cloud x={50} y={310} w={60} bump={27} dx={15} cls="c3" />
         </div>
       </div>
+      {step === 0 && <><span className="flare f1" aria-hidden="true" /><span className="flare f2" aria-hidden="true" /></>}
       <div className="panel-copy" key={step} ref={copyRef}>
         <span className="pchip">{chip}</span>
         <h2>{head}</h2>
