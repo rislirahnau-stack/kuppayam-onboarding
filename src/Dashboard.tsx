@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Grid, Cube, Bubble, Cart, Wallet, Hanger, Store, Chart, Spark, Gear, Help, Search, Bell, Plus, Down, Right, Trend, Shirt, Send, Chat, Link, Bars, Tick, Dots, Collapse, Expand, External } from './icons'
+import { Grid, Cube, Bubble, Cart, Wallet, Hanger, Store, Chart, Spark, Gear, Help, Search, Bell, Plus, Down, Right, Trend, Shirt, Send, Chat, Link, Bars, Tick, Dots, Collapse, Expand, External, LogOut } from './icons'
 import { type ReactNode } from 'react'
 import Orders, { type Tab } from './Orders'
 import NewOrder, { type Draft, type Line, type Placed } from './NewOrder'
@@ -349,7 +349,7 @@ export default function Dashboard({ name, phone, email, area, userId, prototypeU
             {menu && (
               <div className="db-menu" role="menu">
                 <button role="menuitem" onClick={() => { setMenu(false); go('settings') }}><Gear size={16} /> Settings</button>
-                <button role="menuitem" onClick={onRestart}><Expand size={16} /> Start onboarding again</button>
+                <button role="menuitem" onClick={onRestart}><LogOut size={16} /> Log out</button>
               </div>
             )}
           </div>
