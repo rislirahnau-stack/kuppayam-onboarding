@@ -15,7 +15,18 @@ const when = (iso: string) => {
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
-export const supabase = url && key ? createClient(url, key, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true } }) : null
+// Demo link (#/demo): the full three-screen onboarding for showing the app to others.
+// No sign-in and nothing saved online; it lasts until the tab is closed.
+const demo = (() => {
+  if (typeof window === 'undefined') return false
+  if (/^#\/demo\b/.test(location.hash)) {
+    sessionStorage.setItem('kp-demo', '1')
+    history.replaceState(null, '', location.pathname)
+  }
+  return sessionStorage.getItem('kp-demo') === '1'
+})()
+export const isDemo = demo
+export const supabase = url && key && !demo ? createClient(url, key, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true } }) : null
 export const live = !!supabase
 
 export type Staff = { id: string; full_name: string; district: string | null; email: string | null }
