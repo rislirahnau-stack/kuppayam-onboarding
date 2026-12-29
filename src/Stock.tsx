@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Brush, Close, Plus, Send, Tick } from './icons'
+import { Alert, Brush, Close, Plus, Scissors, Send, Tick } from './icons'
 import { pic, DESIGNS, DESIGN_IDS, LOW, PROD_STAGES, type DesignId } from './data'
 import { stockOf, type StockMap } from './Catalogue'
 
@@ -92,7 +92,7 @@ export default function Stock({ stock, setStock, q, say }: Props) {
                       </td>
                     ))}
                     <td className="c"><b>{st.total} pcs</b></td>
-                    <td className="rt">{s.making ? <span className="prod">{s.making.pcs} · {PROD_STAGES[s.making.stage]}</span> : <span className="mut">–</span>}</td>
+                    <td className="rt">{s.making ? <span className="prod"><Scissors size={13} />{s.making.pcs} · {PROD_STAGES[s.making.stage]}</span> : <span className="mut">–</span>}</td>
                   </tr>
                 )
               })}

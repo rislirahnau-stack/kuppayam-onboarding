@@ -533,3 +533,14 @@
 }
 .fld.bad input, .fld.bad .inp { background: #fff8f6; border-color: #e0846e; }
 .fld input::placeholder, .inp input::placeholder, .comp input::placeholder, .nonote::placeholder, .mfind input::placeholder, textarea::placeholder { color: #a3927f; }
+
+/* Stock table, clean (Figma "Try · 08 Stock (clean table)"): no header box, no row fills,
+   low stock as orange text, production as plain text, selected row = soft tint + thin orange bar. */
+.stk thead th { background: none; border-bottom: 1px solid #efe7db; font-size: 12px; color: #9a8a7a; border-radius: 0 !important; }
+.stk tbody tr.on td { background: #fcf8f3; border-bottom-color: var(--cl); border-radius: 0 !important; }
+.stk tbody tr.on td:first-child { box-shadow: inset 3px 0 0 var(--orange, #f2620f); }
+.stk tbody tr:hover td { background: #fcf8f3; }
+.stk .lowc { background: none; padding: 0; min-width: 0; color: #d9520a; }
+.stk .prod { background: none; padding: 0; color: #6b5d50; }
+.stk .prod svg { color: #9a8a7a; }
+.stk .mut { color: #d6cabb; }
