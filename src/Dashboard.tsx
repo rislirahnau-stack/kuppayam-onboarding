@@ -88,7 +88,7 @@ const pageFromHash = (): Page => {
 const shopFromHash = (): ShopId => { const id = SHOP_RE.exec(location.hash)?.[1]; return id && SHOPS[id] ? id : 'FH' }
 const DEFAULT_DRAFT: Draft = { shop: 'RG', lines: [{ d: 'navy', sets: 10 }, { d: 'kasavu', sets: 15 }] }
 
-export default function Dashboard({ name, phone, prototypeUrl, onRestart, welcome }: { name: string; phone: string; prototypeUrl: string; onRestart: () => void; welcome?: string }) {
+export default function Dashboard({ name, phone, email, area, userId, prototypeUrl, onRestart, welcome }: { name: string; phone: string; email?: string; area?: string; userId?: string; prototypeUrl: string; onRestart: () => void; welcome?: string }) {
   const first = name.trim().split(/\s+/)[0] || 'Ahnas'
   const ini = name.trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'AK'
   const [page, setPage] = useState<Page>(pageFromHash)
@@ -376,7 +376,7 @@ export default function Dashboard({ name, phone, prototypeUrl, onRestart, welcom
         {page === 'catalogue' && <Catalogue key={catStart} stock={stock} q={q} say={say} addDesign={() => go('adddesign')} newOrder={newOrder} start={catStart} />}
         {page === 'stock' && <Stock stock={stock} setStock={setStock} q={q} say={say} />}
         {page === 'sales' && <Sales orders={orders} open={open.length} toGet={dueLeft} got={221900 + got.filter((g) => g.when === 'Just now').reduce((a, g) => a + g.amt, 0)} say={say} follow={() => { go('shops'); setShopsStart('follow') }} />}
-        {page === 'settings' && <Settings name={name} phone={phone} nextBill={`KP-${Math.max(...orders.map((o) => Number(o.id.slice(3)))) + 1}`} say={say} onLogout={onRestart} templates={() => go('templates')} />}
+        {page === 'settings' && <Settings name={name} phone={phone} email={email} area={area} userId={userId} nextBill={`KP-${Math.max(...orders.map((o) => Number(o.id.slice(3)))) + 1}`} say={say} onLogout={onRestart} templates={() => go('templates')} />}
         {page === 'help' && <HelpPage q={q} go={(g) => go(g as Page)} say={say} />}
         {page === 'ai' && <AiDesign q={q} say={say} newOrder={newOrder} />}
         {page === 'addshop' && <AddShop me={name.trim() || 'Ahnas K'} say={say} onCancel={() => go('shops')} onSave={saveShop} />}

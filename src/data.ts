@@ -15,7 +15,7 @@ export const SHOPS: Record<ShopId, Shop> = {
   SZ: { name: 'Style Zone', place: 'Balussery', via: 'Bus parcel', last: '25 Oct', since: '2024', limit: 30000, pays: 'UPI', usual: 'formal shirts', idle: 52 },
 }
 // December sales per shop (1–16 Dec). Adds up to the ₹2,86,000 on Home and My sales.
-export const MONTH_SALES: Partial<Record<ShopId, number>> = { TM: 149200, SP: 64800, FH: 38400, RG: 33600 }
+export const MONTH_SALES: Partial<Record<ShopId, number>> = { TM: 149200, SP: 64800, FH: 38400, RG: 16800 }
 export const SHOP_IDS: ShopId[] = Object.keys(SHOPS)
 
 export type DesignId = string
@@ -78,3 +78,9 @@ export const STOCK: Record<DesignId, { code: string; type: string; cloth: string
 export const LOW = 30
 export const PROD_STAGES = ['Cutting', 'Stitching', 'Packing']
 export const monthOf = (o: Order) => /Dec|Today|Yesterday|Just now/.test(o.placed) || /^(Sat|Fri|Thu|Wed|Tue|Mon|Sun), \d+ Dec/.test(o.placed)
+
+// Kerala's 14 districts, used in onboarding and Settings.
+export const DISTRICTS = [
+  'Thiruvananthapuram', 'Kollam', 'Pathanamthitta', 'Alappuzha', 'Kottayam', 'Idukki', 'Ernakulam',
+  'Thrissur', 'Palakkad', 'Malappuram', 'Kozhikode', 'Wayanad', 'Kannur', 'Kasaragod',
+]

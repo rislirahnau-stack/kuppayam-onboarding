@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Bell, Chat, Doc, Right, Store, Tick, Wallet } from './icons'
+import { DISTRICTS } from './data'
+import { saveStaff } from './db'
 
 /* Figma "✅ FINAL pages": 18 Settings. Office details are samples. */
 
@@ -21,11 +23,11 @@ const Toggle = ({ on, set, label }: { on: boolean; set: (v: boolean) => void; la
   <label className="sw"><input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} aria-label={label} /><i /></label>
 )
 
-type Props = { name: string; phone: string; nextBill: string; say: (t: string) => void; onLogout: () => void; templates: () => void }
+type Props = { name: string; phone: string; email?: string; area?: string; userId?: string; nextBill: string; say: (t: string) => void; onLogout: () => void; templates: () => void }
 
-export default function Settings({ name, phone, nextBill, say, onLogout, templates }: Props) {
+export default function Settings({ name, phone, email, area, userId, nextBill, say, onLogout, templates }: Props) {
   const [edit, setEdit] = useState(false)
-  const [me, setMe] = useState({ name: name.trim() || 'Ahnas K', area: 'Kozhikode' })
+  const [me, setMe] = useState({ name: name.trim() || 'Ahnas K', area: area || 'Kozhikode' })
   const [draft, setDraft] = useState(me)
   const [alerts, setAlerts] = useState({ order: true, paid: true, low: true, daily: false })
   const [sendBill, setSendBill] = useState(true)
@@ -35,12 +37,17 @@ export default function Settings({ name, phone, nextBill, say, onLogout, templat
   return (
     <div className="pz setg">
       <Card icon={<User />} title="My profile" sub="Seen by the office team" right={edit
-        ? <span className="eb"><button className="lnk2 mut2" onClick={() => setEdit(false)}>Cancel</button><button className="lnk2" onClick={() => { setMe(draft); setEdit(false); say('Profile saved.') }}>Save</button></span>
+        ? <span className="eb"><button className="lnk2 mut2" onClick={() => setEdit(false)}>Cancel</button><button className="lnk2" onClick={async () => {
+          const n = draft.name.trim(); if (!n) { say('Type your name first.'); return }
+          const err = userId ? await saveStaff({ id: userId, full_name: n, district: draft.area, email: email ?? null }) : null
+          if (err) { say(`Not saved online: ${err}`); return }
+          setMe({ ...draft, name: n }); setEdit(false); say('Profile saved.')
+        }}>Save</button></span>
         : <button className="lnk2" onClick={() => { setDraft(me); setEdit(true) }}>Edit</button>}>
         <Row k="Name">{edit ? <input className="sin" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} aria-label="Name" /> : me.name}</Row>
-        <Row k="Mobile">+91 {phone}</Row>
-        <Row k="Area">{edit ? <select className="sin" value={draft.area} onChange={(e) => setDraft({ ...draft, area: e.target.value })} aria-label="Area">{['Kozhikode', 'Malappuram', 'Kannur', 'Thrissur', 'Kochi'].map((a) => <option key={a}>{a}</option>)}</select> : me.area}</Row>
-        <Row k="Staff ID">KP-0142</Row>
+        {email ? <Row k="Email">{email}</Row> : <Row k="Mobile">+91 {phone}</Row>}
+        <Row k="Area">{edit ? <select className="sin" value={draft.area} onChange={(e) => setDraft({ ...draft, area: e.target.value })} aria-label="Area">{DISTRICTS.map((a) => <option key={a}>{a}</option>)}</select> : me.area}</Row>
+        {!userId && <Row k="Staff ID">KP-0142</Row>}
         <Row k="Role"><span className="rolep">Sales staff</span></Row>
         <button className="logout" onClick={onLogout}><Out /> Log out</button>
       </Card>
@@ -85,7 +92,7 @@ export default function Settings({ name, phone, nextBill, say, onLogout, templat
 
       <Card icon={<Team />} title="Team" sub="3 people use this app" wide>
         <ul className="team">
-          {[[me.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase(), `${me.name} (you)`, 'Sales staff', me.area, 'KP-0142', true], ['RP', 'Rinshad P', 'Sales staff', 'Malappuram', 'KP-0143'], ['OW', 'Owner', 'Admin', 'All Kerala', 'KP-0001']].map(([i, n, r, a, id, you]) => (
+          {[[me.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase(), `${me.name} (you)`, 'Sales staff', me.area, userId ? '' : 'KP-0142', true], ['RP', 'Rinshad P', 'Sales staff', 'Malappuram', 'KP-0143'], ['OW', 'Owner', 'Admin', 'All Kerala', 'KP-0001']].map(([i, n, r, a, id, you]) => (
             <li key={String(id)}><span className={`ini${you ? ' dk' : ''}`}>{i}</span><b>{n}</b><span>{r}</span><span>{a}</span><span className="rt">{id}</span></li>
           ))}
         </ul>

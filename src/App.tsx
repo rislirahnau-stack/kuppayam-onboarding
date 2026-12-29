@@ -3,6 +3,7 @@ import wordmark from './assets/wordmark.svg'
 import Loading from './Loading'
 import Dashboard from './Dashboard'
 import { makeT, type Lang, type T } from './i18n'
+import { DISTRICTS } from './data'
 import { currentSession, googleSignIn, live, loadData, myStaff, saveStaff, sendLink, signOut, supabase, verifyCode } from './db'
 import {
   ArrowLeft, ArrowRight, Box, Check, ChevronDown, Lock, Help, Message,
@@ -11,10 +12,6 @@ import {
 const PROTOTYPE_URL =
   'https://www.figma.com/proto/YDFRp1LSJTrheLYYWuV7Xc/Kuppayam?page-id=997%3A18&node-id=1174-102&starting-point-node-id=1174%3A102&scaling=scale-down-width&content-scaling=fixed'
 
-const DISTRICTS = [
-  'Thiruvananthapuram', 'Kollam', 'Pathanamthitta', 'Alappuzha', 'Kottayam', 'Idukki', 'Ernakulam',
-  'Thrissur', 'Palakkad', 'Malappuram', 'Kozhikode', 'Wayanad', 'Kannur', 'Kasaragod',
-]
 
 type Shop = { id: string; name: string; town: string }
 // Sample shops: only Kozhikode has matched shops in this demo.
@@ -155,7 +152,7 @@ export default function App() {
 
   if (view === 'checking') return null
   if (view === 'loading') return <Loading name={name || 'Ahnas K'} onDone={loaded} />
-  if (view === 'dashboard') return <Dashboard name={name || 'Ahnas K'} welcome={joined ? `Welcome to Kuppayam, ${firstName || 'Ahnas'} 👋` : undefined} phone="98470 12345" prototypeUrl={PROTOTYPE_URL} onRestart={restart} />
+  if (view === 'dashboard') return <Dashboard name={name || 'Ahnas K'} welcome={joined ? `Welcome to Kuppayam, ${firstName || 'Ahnas'} 👋` : undefined} phone="98470 12345" email={live ? email : undefined} area={area || undefined} userId={userId || undefined} prototypeUrl={PROTOTYPE_URL} onRestart={restart} />
 
   return (
     <div className="page" data-lang={lang}>
