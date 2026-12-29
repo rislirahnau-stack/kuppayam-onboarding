@@ -82,9 +82,18 @@ export default function App() {
   useEffect(() => {
     if (!supabase) return
     const enter = async () => {
+      // Coming back from Google: Supabase puts ?code= on success, or an error in the query or hash.
+      const back = new URLSearchParams(location.search + '&' + location.hash.replace(/^#/, ''))
+      const hadCode = back.has('code')
+      const why = back.get('error_description') || back.get('error')
       const session = await currentSession()
-      if (/[?&]code=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash)
-      if (!session) { if (location.hash) history.replaceState(null, '', location.pathname); setView('onboarding'); return }
+      if (hadCode || why) history.replaceState(null, '', location.pathname + (why ? '' : location.hash))
+      if (!session) {
+        if (location.hash) history.replaceState(null, '', location.pathname)
+        if (why) setAuthErr(/signup|sign.?up/i.test(why) ? 'New sign-ups are turned off. Ask the office to add you.' : `Google sign-in didn't finish: ${why.replace(/\+/g, ' ')}`)
+        else if (hadCode) setAuthErr("Google sign-in didn't finish. Please try again in this same browser.")
+        setView('onboarding'); return
+      }
       setUserId(session.user.id)
       setEmail(session.user.email ?? '')
       const me = await myStaff(session.user.id)
